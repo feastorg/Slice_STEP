@@ -82,6 +82,38 @@ only. No position ties the CUSTOM supply to the bus.
 - So the board carries about 3 A in total in 12 V mode and about 4 A in
   CUSTOM mode, shared by however many drivers run at once.
 
+### VMOT bulk capacitors C4-C7
+
+C4-C7 (one per driver, beside its VMOT pin) are Panasonic EEE-FK1H470XP,
+47 uF 50 V, the "at least 47 uF electrolytic" the Pololu carriers ask for
+across VMOT. Figures from Panasonic's FK series catalogue (10-Feb-26):
+
+- Case: size code D8, 6.3 mm diameter, 7.7 mm tall, 6.6 mm base (page 1).
+  Panasonic's land pattern for D8 is 3.2 x 1.6 mm lands 1.8 mm apart
+  (page 2); the board's `CP_Elec_6.3x7.7` lands are 3.5 x 1.6 mm, 1.9 mm
+  apart, so they cover the same terminals and the footprint stands.
+- Rated ripple current 195 mA rms at 100 kHz and 105 C; impedance 0.68 ohm
+  at 100 kHz and 20 C; tan d 0.10 at 120 Hz (page 4). The frequency factor
+  is 0.95 from 10 kHz to under 100 kHz (page 1), so 185 mA at the drivers'
+  chopping frequency (DRV8825: 30 kHz, TI SLVSA73F page 6; A4988 in mixed
+  decay: 30 us fixed off-time, Allegro 4988-DS Rev. 5 page 7, so at most
+  33 kHz).
+
+Ripple: a driver's H-bridges draw coil current from VMOT only while
+driving, so the AC current one driver puts on VMOT is at most half its
+current-limit setting (two coils, duty near 50 %, slow decay; the fast-decay
+part of mixed decay adds to it). 185 mA therefore covers a current limit of
+about 0.37 A per phase if each capacitor carries its own driver's ripple,
+or about 0.74 A per phase with all four drivers running and the ripple
+shared across C4-C7 through the M_POWER pour.
+
+That is below what the modules run at: about 1 A per phase for the A4988
+carrier and 1.5 A for the DRV8825 carrier without a heat sink (2 A and
+2.2 A with cooling), which puts 0.5-1.1 A rms on VMOT per driver. Above
+about 0.37 A per phase, C4-C7 run past their rated ripple and their life
+shortens. A higher-ripple part in the same 6.3 x 7.7 mm footprint is
+tracked in [#5](https://github.com/feastorg/Slice_STEP/issues/5).
+
 ## Microstep mode
 
 Each driver's step resolution is set by three solder jumpers on the back
