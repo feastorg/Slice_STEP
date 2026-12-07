@@ -4748,7 +4748,7 @@
 	)
 	(wire
 		(pts
-			(xy 31.75 86.36) (xy 27.94 86.36)
+			(xy 31.75 106.68) (xy 27.94 106.68)
 		)
 		(stroke
 			(width 0)
@@ -6497,7 +6497,7 @@
 		(uuid "86dc7a78-7d51-4111-9eea-8a8f7977eb16")
 	)
 	(label "ST_1"
-		(at 27.94 86.36 180)
+		(at 27.94 106.68 180)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -7778,7 +7778,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Module:Arduino_Nano"
+		(property "Footprint" "KMLib_Boards_Modules:Arduino_Nano_Headers"
 			(at 44.45 88.9 0)
 			(hide yes)
 			(show_name no)
@@ -12333,7 +12333,7 @@
 		(uuid "71fc13ad-588c-46a6-b229-1a2d382a4e23")
 	)
 	(no_connect
-		(at 31.75 106.68)
+		(at 31.75 86.36)
 		(uuid "e0ccf41c-2a7b-4e12-b35e-21914f022be7")
 	)
 	(symbol
