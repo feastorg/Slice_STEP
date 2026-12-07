@@ -1,118 +1,61 @@
-<div align="center">
-  <!-- Title: -->
-  <a href="https://github.com/uwo-fast">
-    <img src="https://github.com/uwo-fast/.github/blob/main/branding/FAST%20Logo%20Orange%20on%20White%20Transparent.png" height="100">
-  </a>
-  <h2><a href="https://github.com/uwo-fast/Slice_STEP"> STEP Slice </a></h2>
-  <!-- Labels: -->
-  <!-- First row: -->
-  <a href="https://github.com/uwo-fast/.github/blob/main/collaborating.md">
-    <img src="https://img.shields.io/badge/Collaborators-Welcome-lightgreen" alt="Collaborators">
-  </a>
-  <a href="https://github.com/uwo-fast/.github/blob/main/contributing.md">
-    <img src="https://img.shields.io/badge/Contributions-Welcome-lightgreen" alt="Contributions">
-  </a>
-  <a href="https://www.appropedia.org/Category:FAST_literature_reviews">
-    <img src="https://img.shields.io/badge/Appropedia-Lit_Review-white" alt="Appropedia">
-  </a>
-  <a href="https://certification.oshwa.org/">
-    <img src="https://img.shields.io/badge/OSHWA-Incomplete-cc3300?style=flat-square" height="20" alt="OSHWA">
-    <!-- img src="https://img.shields.io/badge/OSHWA-Certified-darkgreen?style=flat-square" height="20" alt="OSHWA" -->       <!-- img src="https://img.shields.io/badge/OSHWA-Pending-darkorange?style=flat-square" height="20" alt="OSHWA" -->
-  </a>
-  <a href="https://osf.io/">
-    <img src="https://img.shields.io/badge/OSF-Project-lightblue" alt="OSF">
-  </a>
-  <a href="https://doi.org">
-    <img src="https://img.shields.io/badge/Paper-Unsubmitted-ff0066" alt="Paper">
-  </a>
-  <!-- Second row: -->
-  <br>
-  <a href="https://github.com/uwo-fast/Slice_STEP/blob/main/LICENSE">
-    <img src="https://img.shields.io/github/license/uwo-fast/Slice_STEP" alt="License">
-  </a>
-  <a href="https://github.com/uwo-fast/Slice_STEP">
-    <img src="https://img.shields.io/github/repo-size/uwo-fast/Slice_STEP" alt="Repo Size">
-  </a>
-  <a href="https://github.com/uwo-fast/Slice_STEP/issues">
-    <img src="https://img.shields.io/github/issues/uwo-fast/Slice_STEP" alt="Issues">
-  </a>
-  <a href="https://github.com/uwo-fast/Slice_STEP/network/members">
-    <img src="https://img.shields.io/github/forks/uwo-fast/Slice_STEP?style=social" alt="Forks">
-  </a>
-  <a href="https://github.com/uwo-fast/Slice_STEP/stargazers">
-    <img src="https://img.shields.io/github/stars/uwo-fast/Slice_STEP?style=social" alt="Stars">
-  </a>
-  <!-- Short description: -->
-  <h3>Stepper Motor Driver Carrier Slice for BREAD.</h3>
-</div>
+# Stepper Motor Driver Carrier (STEP)
 
+STEP carries four Pololu-format A4988 stepper driver modules, driven by
+the Nano's STEP and DIR lines, with four analog inputs (1k series and a
+5 V zener clamp each) for limit or position sensing. The motor supply is
+either the bus +12V or a custom supply on its own terminal, picked by a
+jumper. The bus E-stop disables every driver's outputs in hardware.
 
-## Introduction
-[Provide a brief introduction to the project, including the motivation and goals. Explain the significance and context of the research.]
+**Board:** S, 70 × 100 mm · **MCU:** Arduino Nano, socketed ·
+**Generation:** G3 · details in [`slice.yaml`](slice.yaml)
 
-## Project Overview
-[Describe the project in more detail. This section can be split into subsections if necessary.]
+**Site:** [schematic, board renders and fab outputs](https://feastorg.github.io/Slice_STEP/)
 
-## Ratings
+## Connections
 
-Motor supply (VMOT, the board's M_POWER net) comes from one of two sources,
-picked by a jumper on J5:
+The connectors sit on the right-hand edge, top to bottom; each position
+is marked on the silkscreen.
 
-| J5 jumper | Drivers powered from | VMOT range |
+| Ref | Label on the board | What it carries |
 | --- | --- | --- |
-| pins 2-3 (OUT-12V) | BREAD bus +12V (J1 pins 2 and 9) | 12 V, as the bus supplies |
-| pins 1-2 (CUSTOM-OUT) | CUSTOM PWR terminal J6 (+ pin 1, - pin 2) | 8-35 V |
+| J2 | Analog In 1-4 | pins 1-4: A_IN1-A_IN4 to A0-A3, each through 1k with a 5 V zener to GND |
+| J3 | Motor 2 / Motor 1 (2B 2A 1A 1B ×2) | pins 1-4 motor 2 (2_1B, 2_1A, 2_2A, 2_2B), pins 5-8 motor 1 (1_1B, 1_1A, 1_2A, 1_2B) |
+| J4 | Motor 3 / Motor 4 (2B 2A 1A 1B ×2) | pins 1-4 motor 3 (3_2B, 3_2A, 3_1A, 3_1B), pins 5-8 motor 4 (4_2B, 4_2A, 4_1A, 4_1B) |
+| J5 | 12V / OUT / CUSTOM | motor supply select jumper: pin 3 +12V, pin 2 M_POWER (OUT), pin 1 CUSTOM |
+| J6 | CUSTOM PWR + / - | custom motor supply in: **pin 1 +**, pin 2 - (GND) |
 
-J5 pin 1 is CUSTOM, pin 2 is M_POWER (OUT), pin 3 is +12V. Fit one jumper
-only. No position ties the CUSTOM supply to the bus.
+Fit one jumper on J5 only: pins 2-3 run the drivers from the bus +12V,
+pins 1-2 from J6. No position ties the custom supply to the bus.
 
-- 8-35 V is the A4988 carrier's motor supply range (Pololu #1182). The
-  CUSTOM input's bypass capacitor C3 is rated 50 V (10 uF X7R).
-- Every figure below is the total VMOT current of all four drivers
-  together, not a per-driver figure (IPC-2221 estimate, 1 oz outer copper,
-  20 C rise unless stated). All of it passes through the J5 jumper, so it
-  is also capped by the rating of the shunt fitted there.
-- 12 V mode: the bus feed's narrowest stretch is 1.0 mm, about 3.2 A
-  (2.4 A for a 10 C rise).
-- CUSTOM mode: the run from J6 pin 1 to J5 pin 1 is 1.5 mm, about 4.3 A.
-- From J5 pin 2, M_POWER carries all four drivers through a 1.9 mm neck
-  between J4 pin 8 and J5 pin 3 (about 5.2 A), then a pour at least 4.2 mm
-  wide to C6 (drivers 1-3), then 2.5 mm to drivers 2 and 1. Each pin 8
-  takes its own driver's current only.
-- So the board carries about 3 A in total in 12 V mode and about 4 A in
-  CUSTOM mode, shared by however many drivers run at once.
+## Nano pin map
 
-### VMOT bulk capacitors C4-C7
+| Pin | Net | Purpose |
+| --- | --- | --- |
+| D2 | ESTOP_SNS | E-stop input (buffered bus E_STOP through 1k), LOW = stop |
+| D3 | INT | bus INT |
+| D4 | SYNC | bus SYNC |
+| D5 | LED | WS2812B status LED |
+| D6 / D7 | DR_1 / ST_2 | driver 1 DIR, driver 2 STEP |
+| D8 / D9 | DR_2 / ST_3 | driver 2 DIR, driver 3 STEP |
+| D10 / D11 | DR_3 / ST_4 | driver 3 DIR, driver 4 STEP |
+| D12 | DR_4 | driver 4 DIR |
+| D13 | ST_1 | driver 1 STEP |
+| A0-A3 | AG_1-AG_4 | analog inputs 1-4 (J2) |
+| A4 / A5 | I2C_DAT / I2C_CLK | bus I2C |
 
-C4-C7 (one per driver, beside its VMOT pin) are Panasonic EEE-FK1H470XP,
-47 uF 50 V, the "at least 47 uF electrolytic" the Pololu carriers ask for
-across VMOT. Figures from Panasonic's FK series catalogue (10-Feb-26):
+Driver 1's STEP moved from D5 to D13 in the core v1 update, so that D5
+drives the status LED as on every core v1 Slice. Each STEP line has a
+100k pull-down, so a driver sees no steps while the Nano is in reset.
 
-- Case: size code D8, 6.3 mm diameter, 7.7 mm tall, 6.6 mm base (page 1).
-  Panasonic's land pattern for D8 is 3.2 x 1.6 mm lands 1.8 mm apart
-  (page 2); the board's `CP_Elec_6.3x7.7` lands are 3.5 x 1.6 mm, 1.9 mm
-  apart, so they cover the same terminals and the footprint stands.
-- Rated ripple current 195 mA rms at 100 kHz and 105 C; impedance 0.68 ohm
-  at 100 kHz and 20 C; tan d 0.10 at 120 Hz (page 4). The frequency factor
-  is 0.95 from 10 kHz to under 100 kHz (page 1), so 185 mA at the drivers'
-  chopping frequency (DRV8825: 30 kHz, TI SLVSA73F page 6; A4988 in mixed
-  decay: 30 us fixed off-time, Allegro 4988-DS Rev. 5 page 7, so at most
-  33 kHz).
+## E-stop
 
-Ripple: a driver's H-bridges draw coil current from VMOT only while
-driving, so the AC current one driver puts on VMOT is at most half its
-current-limit setting (two coils, duty near 50 %, slow decay; the fast-decay
-part of mixed decay adds to it). 185 mA therefore covers a current limit of
-about 0.37 A per phase if each capacitor carries its own driver's ripple,
-or about 0.74 A per phase with all four drivers running and the ripple
-shared across C4-C7 through the M_POWER pour.
-
-That is below what the modules run at: about 1 A per phase for the A4988
-carrier and 1.5 A for the DRV8825 carrier without a heat sink (2 A and
-2.2 A with cooling), which puts 0.5-1.1 A rms on VMOT per driver. Above
-about 0.37 A per phase, C4-C7 run past their rated ripple and their life
-shortens. A higher-ripple part in the same 6.3 x 7.7 mm footprint is
-tracked in [#5](https://github.com/feastorg/Slice_STEP/issues/5).
+E_STOP (J1 pin 6) goes through 1k to an SN74LVC1G17 buffer, with 100k to
+GND, so a low or unwired line reads as stop. The buffer's output reaches
+D2 through 1k, and switches a 2N7002 that pulls the four drivers' shared
+~ENABLE low. A 10k pull-up holds ~ENABLE high, outputs off, whenever the
+line is low, the buffer is unpowered (100k holds the 2N7002 off) or the
+Nano has not started. The BENCH jumper (JP13, silked OPEN IN LOAF) pulls
+the line up through 10k for bench use only; leave it open in a Loaf.
 
 ## Microstep mode
 
@@ -120,7 +63,8 @@ Each driver's step resolution is set by three solder jumpers on the back
 of the board, beside that driver's MS1-MS3 pins (labelled MS1, MS2, MS3;
 JP1-3 for driver 1 up to JP10-12 for driver 4). Closing a jumper ties that
 pin to VDD (+5V). The A4988 pulls MS1-MS3 down internally, so an open
-jumper reads low.
+jumper reads low. Driver 1's jumpers are 0603 pads, fitted with a 0 ohm
+link or bridged with solder.
 
 | MS1 | MS2 | MS3 | Step |
 | --- | --- | --- | --- |
@@ -130,44 +74,57 @@ jumper reads low.
 | closed | closed | open | 1/8 |
 | closed | closed | closed | 1/16 |
 
-The Nano does not drive these pins: A6 and A7 are analog-input-only on the
-ATmega328P, and D13 is left free.
+The Nano does not drive these pins.
 
-## Installation
-[Provide instructions for installing any necessary software or hardware components.]
+## Ratings
 
-## Usage
-[Explain how to use the project. Include examples and screenshots if applicable.]
+- Motor supply (VMOT, the M_POWER net): 12 V from the bus (J5 pins 2-3)
+  or 8-35 V from J6 (J5 pins 1-2). 8-35 V is the A4988 carrier's motor
+  supply range (Pololu #1182); the custom input's bypass capacitor C10 is
+  rated 50 V.
+- Current, total for all four drivers (IPC-2221, 1 oz outer copper):
+  - 12 V mode: the run from the bus is at least 1.4 mm wide up to the
+    existing 1.0 mm run into J5 pin 3, which limits it to about 2.4 A for
+    a 10 C rise (3.2 A for 20 C). The return flows through the GND-GNDPWR
+    tie NT1, a 2.0 mm bridge (3.95 A for 10 C), and a 1.8 mm GNDPWR trunk
+    to the bus ground pins (3.7 A for 10 C).
+  - Custom mode: the run from J6 pin 1 to J5 pin 1 is 1.5 mm, about 4.3 A
+    for 20 C.
+  - All of it passes through the J5 jumper, so it is also capped by the
+    shunt fitted there.
+- Logic: an AP63205 buck makes +5V from the bus +12V for the Nano, the
+  drivers' logic and the LED.
 
-### Basic Usage
-[Provide basic usage instructions.]
+### VMOT capacitors C11-C14
 
-### Advanced Usage
-[Provide advanced usage instructions, including any optional features or configurations.]
+C11-C14, one per driver beside its VMOT pin, are Panasonic EEHZA1H330XP:
+33 uF 50 V conductive polymer hybrid (ZA series), size code D8 (6.3 mm
+diameter, 7.7 mm tall, 6.6 mm base), so the `CP_Elec_6.3x7.7` land fits.
+Figures from Panasonic's ZA series catalogue (01-Sep-25):
 
-## Documentation
-[Link to the detailed documentation if available. Provide instructions on how to access and navigate the documentation.]
+- Rated ripple 1600 mA rms at 100 kHz and 105 C; ESR 40 mohm at 100 kHz.
+- Frequency factor 0.70 (20-30 kHz) to 0.75 (30-40 kHz) for C < 47 uF,
+  so 1.12-1.20 A at the drivers' 30-33 kHz chopping (A4988: 30 us fixed
+  off-time, Allegro 4988-DS Rev. 5 page 7).
+- A driver at 1 A per phase puts about 0.5-1.1 A rms on VMOT, which this
+  covers. ZA has no 47 uF 50 V part in the D8 case, so the capacitance is
+  33 uF against the carrier's ">= 47 uF" advice, with 40 mohm ESR in place
+  of the earlier part's 680 mohm.
 
-## Contributing
-[Explain how others can contribute to the project. Include guidelines for submitting issues, pull requests, and any coding standards.]
+## Status
 
-### Code of Conduct
-[Link to the project's code of conduct if available.]
+- Built: not yet built. The silkscreen title reads
+  `BREAD Slice / Stepper Motor / Driver Carrier / SLC_STEP / R1 11-2026`.
+- Tested: no bench records yet.
+- Known issues: the core v1 follow-up issue (open items from this
+  round: part numbers, the carriers' RESET pins, the module and heatsink
+  height against the case roof, the J5 +12V run width, firmware E-stop).
 
-## License
-[State the license under which the project is distributed. Include a link to the full license text.]
+## Use
 
-## Acknowledgements
-[Acknowledge any contributors, collaborators, funding sources, or organizations that supported the project.]
-
-## Contact
-[Provide contact information for the project maintainer(s) or lead researcher(s). Include an email address or a link to a contact form.]
-
----
-
-<div align="center">
-  <p>
-    <img src="https://img.shields.io/badge/Developed_by-UWO--FAST-orange" alt="Developed by UWO-FAST">
-    <img src="https://img.shields.io/badge/Powered_by-Open_Source-blue" alt="Powered by Open Source">
-  </p>
-</div>
+Firmware: [`firmware/STEP.ino`](firmware/STEP.ino), using AccelStepper,
+I2C address 20. It does not read the E-stop on D2 yet; the hardware gate
+above disables the drivers regardless. When it does, it reads D2 with no
+internal pull-up, as
+[Slice firmware](https://github.com/feastorg/bread-infra/blob/main/spec/slice/firmware.md#e-stop-input)
+requires of a G3 board.
