@@ -6273,7 +6273,7 @@
 				)
 			)
 		)
-		(property "Value" "47uF 50V"
+		(property "Value" "33u 50V"
 			(at -4.35 0 270)
 			(layer "F.Fab")
 			(uuid "eafd8171-e8ec-4b66-ac85-d5f88094b561")
@@ -6295,7 +6295,7 @@
 				)
 			)
 		)
-		(property "Description" "VMOT bulk capacitor, A2 (Pololu #1182: >= 47 uF electrolytic)"
+		(property "Description" "VMOT bulk capacitor, driver 2 (A3); Panasonic ZA hybrid polymer, 33 uF 50 V, D8 case"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -6319,7 +6319,7 @@
 				)
 			)
 		)
-		(property "Part #" "EEE-FK1H470XP"
+		(property "Part #" "EEHZA1H330XP"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -6724,7 +6724,7 @@
 				)
 			)
 		)
-		(property "Value" "47uF 50V"
+		(property "Value" "33u 50V"
 			(at -4.35 0 270)
 			(layer "F.Fab")
 			(uuid "2b9ace90-372e-4cf8-91db-e2699b30b633")
@@ -6746,7 +6746,7 @@
 				)
 			)
 		)
-		(property "Description" "VMOT bulk capacitor, A4 (Pololu #1182: >= 47 uF electrolytic)"
+		(property "Description" "VMOT bulk capacitor, driver 4 (A5); Panasonic ZA hybrid polymer, 33 uF 50 V, D8 case"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -6770,7 +6770,7 @@
 				)
 			)
 		)
-		(property "Part #" "EEE-FK1H470XP"
+		(property "Part #" "EEHZA1H330XP"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -7175,7 +7175,7 @@
 				)
 			)
 		)
-		(property "Value" "47uF 50V"
+		(property "Value" "33u 50V"
 			(at -4.35 0 270)
 			(layer "F.Fab")
 			(uuid "4cb7f8d7-097c-4a76-b3ea-31d58e9cf2de")
@@ -7197,7 +7197,7 @@
 				)
 			)
 		)
-		(property "Description" "VMOT bulk capacitor, A3 (Pololu #1182: >= 47 uF electrolytic)"
+		(property "Description" "VMOT bulk capacitor, driver 3 (A4); Panasonic ZA hybrid polymer, 33 uF 50 V, D8 case"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -7221,7 +7221,7 @@
 				)
 			)
 		)
-		(property "Part #" "EEE-FK1H470XP"
+		(property "Part #" "EEHZA1H330XP"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -7626,7 +7626,7 @@
 				)
 			)
 		)
-		(property "Value" "47uF 50V"
+		(property "Value" "33u 50V"
 			(at -4.35 0 270)
 			(layer "F.Fab")
 			(uuid "17c65551-5608-4464-bd81-a41bd360d022")
@@ -7648,7 +7648,7 @@
 				)
 			)
 		)
-		(property "Description" "VMOT bulk capacitor, A1 (Pololu #1182: >= 47 uF electrolytic)"
+		(property "Description" "VMOT bulk capacitor, driver 1 (A2); Panasonic ZA hybrid polymer, 33 uF 50 V, D8 case"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -7672,7 +7672,7 @@
 				)
 			)
 		)
-		(property "Part #" "EEE-FK1H470XP"
+		(property "Part #" "EEHZA1H330XP"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
