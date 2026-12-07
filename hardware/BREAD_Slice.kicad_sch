@@ -12390,7 +12390,7 @@
 				)
 			)
 		)
-		(property "Description" "A4988 A1 MS1: close to tie it to VDD (open = low, internal pull-down)"
+		(property "Description" "A4988 A2 MS1: close to tie it to VDD (open = low, internal pull-down)"
 			(at 160.02 76.2 0)
 			(hide yes)
 			(show_name no)
@@ -12557,7 +12557,7 @@
 				)
 			)
 		)
-		(property "Description" "A4988 A1 MS2: close to tie it to VDD (open = low, internal pull-down)"
+		(property "Description" "A4988 A2 MS2: close to tie it to VDD (open = low, internal pull-down)"
 			(at 160.02 81.28 0)
 			(hide yes)
 			(show_name no)
@@ -12724,7 +12724,7 @@
 				)
 			)
 		)
-		(property "Description" "A4988 A1 MS3: close to tie it to VDD (open = low, internal pull-down)"
+		(property "Description" "A4988 A2 MS3: close to tie it to VDD (open = low, internal pull-down)"
 			(at 160.02 86.36 0)
 			(hide yes)
 			(show_name no)
@@ -12891,7 +12891,7 @@
 				)
 			)
 		)
-		(property "Description" "A4988 A2 MS1: close to tie it to VDD (open = low, internal pull-down)"
+		(property "Description" "A4988 A3 MS1: close to tie it to VDD (open = low, internal pull-down)"
 			(at 182.88 76.2 0)
 			(hide yes)
 			(show_name no)
@@ -13058,7 +13058,7 @@
 				)
 			)
 		)
-		(property "Description" "A4988 A2 MS2: close to tie it to VDD (open = low, internal pull-down)"
+		(property "Description" "A4988 A3 MS2: close to tie it to VDD (open = low, internal pull-down)"
 			(at 182.88 81.28 0)
 			(hide yes)
 			(show_name no)
@@ -13225,7 +13225,7 @@
 				)
 			)
 		)
-		(property "Description" "A4988 A2 MS3: close to tie it to VDD (open = low, internal pull-down)"
+		(property "Description" "A4988 A3 MS3: close to tie it to VDD (open = low, internal pull-down)"
 			(at 182.88 86.36 0)
 			(hide yes)
 			(show_name no)
@@ -13392,7 +13392,7 @@
 				)
 			)
 		)
-		(property "Description" "A4988 A3 MS1: close to tie it to VDD (open = low, internal pull-down)"
+		(property "Description" "A4988 A4 MS1: close to tie it to VDD (open = low, internal pull-down)"
 			(at 205.74 76.2 0)
 			(hide yes)
 			(show_name no)
@@ -13559,7 +13559,7 @@
 				)
 			)
 		)
-		(property "Description" "A4988 A3 MS2: close to tie it to VDD (open = low, internal pull-down)"
+		(property "Description" "A4988 A4 MS2: close to tie it to VDD (open = low, internal pull-down)"
 			(at 205.74 81.28 0)
 			(hide yes)
 			(show_name no)
@@ -13726,7 +13726,7 @@
 				)
 			)
 		)
-		(property "Description" "A4988 A3 MS3: close to tie it to VDD (open = low, internal pull-down)"
+		(property "Description" "A4988 A4 MS3: close to tie it to VDD (open = low, internal pull-down)"
 			(at 205.74 86.36 0)
 			(hide yes)
 			(show_name no)
@@ -13893,7 +13893,7 @@
 				)
 			)
 		)
-		(property "Description" "A4988 A4 MS1: close to tie it to VDD (open = low, internal pull-down)"
+		(property "Description" "A4988 A5 MS1: close to tie it to VDD (open = low, internal pull-down)"
 			(at 228.6 76.2 0)
 			(hide yes)
 			(show_name no)
@@ -14060,7 +14060,7 @@
 				)
 			)
 		)
-		(property "Description" "A4988 A4 MS2: close to tie it to VDD (open = low, internal pull-down)"
+		(property "Description" "A4988 A5 MS2: close to tie it to VDD (open = low, internal pull-down)"
 			(at 228.6 81.28 0)
 			(hide yes)
 			(show_name no)
@@ -14227,7 +14227,7 @@
 				)
 			)
 		)
-		(property "Description" "A4988 A4 MS3: close to tie it to VDD (open = low, internal pull-down)"
+		(property "Description" "A4988 A5 MS3: close to tie it to VDD (open = low, internal pull-down)"
 			(at 228.6 86.36 0)
 			(hide yes)
 			(show_name no)

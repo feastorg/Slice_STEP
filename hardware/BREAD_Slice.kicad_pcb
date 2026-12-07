@@ -10346,7 +10346,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Description" "A4988 A3 MS3: close to tie it to VDD (open = low, internal pull-down)"
+		(property "Description" "A4988 A4 MS3: close to tie it to VDD (open = low, internal pull-down)"
 			(at 0 0 0)
 			(unlocked yes)
 			(layer "B.Fab")
@@ -10616,7 +10616,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Description" "A4988 A3 MS1: close to tie it to VDD (open = low, internal pull-down)"
+		(property "Description" "A4988 A4 MS1: close to tie it to VDD (open = low, internal pull-down)"
 			(at 0 0 0)
 			(unlocked yes)
 			(layer "B.Fab")
@@ -10886,7 +10886,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Description" "A4988 A4 MS3: close to tie it to VDD (open = low, internal pull-down)"
+		(property "Description" "A4988 A5 MS3: close to tie it to VDD (open = low, internal pull-down)"
 			(at 0 0 0)
 			(unlocked yes)
 			(layer "B.Fab")
@@ -11156,7 +11156,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Description" "A4988 A1 MS2: close to tie it to VDD (open = low, internal pull-down)"
+		(property "Description" "A4988 A2 MS2: close to tie it to VDD (open = low, internal pull-down)"
 			(at 0 0 0)
 			(unlocked yes)
 			(layer "B.Fab")
@@ -11426,7 +11426,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Description" "A4988 A3 MS2: close to tie it to VDD (open = low, internal pull-down)"
+		(property "Description" "A4988 A4 MS2: close to tie it to VDD (open = low, internal pull-down)"
 			(at 0 0 0)
 			(unlocked yes)
 			(layer "B.Fab")
@@ -11696,7 +11696,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Description" "A4988 A2 MS3: close to tie it to VDD (open = low, internal pull-down)"
+		(property "Description" "A4988 A3 MS3: close to tie it to VDD (open = low, internal pull-down)"
 			(at 0 0 0)
 			(unlocked yes)
 			(layer "B.Fab")
@@ -11966,7 +11966,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Description" "A4988 A1 MS3: close to tie it to VDD (open = low, internal pull-down)"
+		(property "Description" "A4988 A2 MS3: close to tie it to VDD (open = low, internal pull-down)"
 			(at 0 0 0)
 			(unlocked yes)
 			(layer "B.Fab")
@@ -12236,7 +12236,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Description" "A4988 A4 MS2: close to tie it to VDD (open = low, internal pull-down)"
+		(property "Description" "A4988 A5 MS2: close to tie it to VDD (open = low, internal pull-down)"
 			(at 0 0 0)
 			(unlocked yes)
 			(layer "B.Fab")
@@ -12506,7 +12506,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Description" "A4988 A1 MS1: close to tie it to VDD (open = low, internal pull-down)"
+		(property "Description" "A4988 A2 MS1: close to tie it to VDD (open = low, internal pull-down)"
 			(at 0 0 0)
 			(unlocked yes)
 			(layer "B.Fab")
@@ -12776,7 +12776,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Description" "A4988 A2 MS2: close to tie it to VDD (open = low, internal pull-down)"
+		(property "Description" "A4988 A3 MS2: close to tie it to VDD (open = low, internal pull-down)"
 			(at 0 0 0)
 			(unlocked yes)
 			(layer "B.Fab")
@@ -13046,7 +13046,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Description" "A4988 A4 MS1: close to tie it to VDD (open = low, internal pull-down)"
+		(property "Description" "A4988 A5 MS1: close to tie it to VDD (open = low, internal pull-down)"
 			(at 0 0 0)
 			(unlocked yes)
 			(layer "B.Fab")
@@ -13316,7 +13316,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Description" "A4988 A2 MS1: close to tie it to VDD (open = low, internal pull-down)"
+		(property "Description" "A4988 A3 MS1: close to tie it to VDD (open = low, internal pull-down)"
 			(at 0 0 0)
 			(unlocked yes)
 			(layer "B.Fab")
