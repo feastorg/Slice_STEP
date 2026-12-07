@@ -7278,7 +7278,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "00000000-0000-0000-0000-00005fa94020")
-		(property "Reference" "C1"
+		(property "Reference" "C8"
 			(at 43.561 33.1216 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7364,7 +7364,7 @@
 		(instances
 			(project "BREAD_Slice"
 				(path "/bfc0aadc-38cf-466e-a642-68fdc3138c78"
-					(reference "C1")
+					(reference "C8")
 					(unit 1)
 				)
 			)
@@ -7758,7 +7758,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "00000000-0000-0000-0000-00005fcad89b")
-		(property "Reference" "G1"
+		(property "Reference" "A1"
 			(at 40.64 116.84 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7905,7 +7905,7 @@
 		(instances
 			(project "BREAD_Slice"
 				(path "/bfc0aadc-38cf-466e-a642-68fdc3138c78"
-					(reference "G1")
+					(reference "A1")
 					(unit 1)
 				)
 			)
@@ -8334,7 +8334,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "00000000-0000-0000-0000-00005fe84189")
-		(property "Reference" "C2"
+		(property "Reference" "C9"
 			(at 56.261 33.1216 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8420,7 +8420,7 @@
 		(instances
 			(project "BREAD_Slice"
 				(path "/bfc0aadc-38cf-466e-a642-68fdc3138c78"
-					(reference "C2")
+					(reference "C9")
 					(unit 1)
 				)
 			)
@@ -8591,7 +8591,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "00000000-0000-0000-0000-000060909470")
-		(property "Reference" "A1"
+		(property "Reference" "A2"
 			(at 110.49 72.39 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8696,7 +8696,7 @@
 		(instances
 			(project "BREAD_Slice"
 				(path "/bfc0aadc-38cf-466e-a642-68fdc3138c78"
-					(reference "A1")
+					(reference "A2")
 					(unit 1)
 				)
 			)
@@ -8713,7 +8713,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "00000000-0000-0000-0000-00006090dc30")
-		(property "Reference" "A2"
+		(property "Reference" "A3"
 			(at 157.48 71.12 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8818,7 +8818,7 @@
 		(instances
 			(project "BREAD_Slice"
 				(path "/bfc0aadc-38cf-466e-a642-68fdc3138c78"
-					(reference "A2")
+					(reference "A3")
 					(unit 1)
 				)
 			)
@@ -8835,7 +8835,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "00000000-0000-0000-0000-00006090e205")
-		(property "Reference" "A3"
+		(property "Reference" "A4"
 			(at 201.93 71.12 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8940,7 +8940,7 @@
 		(instances
 			(project "BREAD_Slice"
 				(path "/bfc0aadc-38cf-466e-a642-68fdc3138c78"
-					(reference "A3")
+					(reference "A4")
 					(unit 1)
 				)
 			)
@@ -8957,7 +8957,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "00000000-0000-0000-0000-00006090ead3")
-		(property "Reference" "A4"
+		(property "Reference" "A5"
 			(at 248.92 71.12 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9062,7 +9062,7 @@
 		(instances
 			(project "BREAD_Slice"
 				(path "/bfc0aadc-38cf-466e-a642-68fdc3138c78"
-					(reference "A4")
+					(reference "A5")
 					(unit 1)
 				)
 			)
@@ -9464,7 +9464,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "00000000-0000-0000-0000-000060978411")
-		(property "Reference" "C3"
+		(property "Reference" "C10"
 			(at 68.58 139.7 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9550,7 +9550,7 @@
 		(instances
 			(project "BREAD_Slice"
 				(path "/bfc0aadc-38cf-466e-a642-68fdc3138c78"
-					(reference "C3")
+					(reference "C10")
 					(unit 1)
 				)
 			)
@@ -10400,7 +10400,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "00000000-0000-0000-0000-000060ac6879")
-		(property "Reference" "R1"
+		(property "Reference" "R11"
 			(at 129.54 83.6422 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10462,7 +10462,7 @@
 		(instances
 			(project "BREAD_Slice"
 				(path "/bfc0aadc-38cf-466e-a642-68fdc3138c78"
-					(reference "R1")
+					(reference "R11")
 					(unit 1)
 				)
 			)
@@ -10479,7 +10479,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "00000000-0000-0000-0000-000060ac7c2f")
-		(property "Reference" "D1"
+		(property "Reference" "D3"
 			(at 123.952 92.8116 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10543,7 +10543,7 @@
 		(instances
 			(project "BREAD_Slice"
 				(path "/bfc0aadc-38cf-466e-a642-68fdc3138c78"
-					(reference "D1")
+					(reference "D3")
 					(unit 1)
 				)
 			)
@@ -10637,7 +10637,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "00000000-0000-0000-0000-000060ae9158")
-		(property "Reference" "R2"
+		(property "Reference" "R12"
 			(at 129.54 105.2322 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10699,7 +10699,7 @@
 		(instances
 			(project "BREAD_Slice"
 				(path "/bfc0aadc-38cf-466e-a642-68fdc3138c78"
-					(reference "R2")
+					(reference "R12")
 					(unit 1)
 				)
 			)
@@ -10716,7 +10716,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "00000000-0000-0000-0000-000060ae915e")
-		(property "Reference" "D2"
+		(property "Reference" "D4"
 			(at 123.952 114.4016 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10780,7 +10780,7 @@
 		(instances
 			(project "BREAD_Slice"
 				(path "/bfc0aadc-38cf-466e-a642-68fdc3138c78"
-					(reference "D2")
+					(reference "D4")
 					(unit 1)
 				)
 			)
@@ -10874,7 +10874,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "00000000-0000-0000-0000-000060af1aa7")
-		(property "Reference" "R3"
+		(property "Reference" "R13"
 			(at 129.54 130.6322 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10936,7 +10936,7 @@
 		(instances
 			(project "BREAD_Slice"
 				(path "/bfc0aadc-38cf-466e-a642-68fdc3138c78"
-					(reference "R3")
+					(reference "R13")
 					(unit 1)
 				)
 			)
@@ -10953,7 +10953,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "00000000-0000-0000-0000-000060af1aad")
-		(property "Reference" "D3"
+		(property "Reference" "D5"
 			(at 123.952 139.8016 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11017,7 +11017,7 @@
 		(instances
 			(project "BREAD_Slice"
 				(path "/bfc0aadc-38cf-466e-a642-68fdc3138c78"
-					(reference "D3")
+					(reference "D5")
 					(unit 1)
 				)
 			)
@@ -11111,7 +11111,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "00000000-0000-0000-0000-000060af5f30")
-		(property "Reference" "R4"
+		(property "Reference" "R14"
 			(at 129.54 153.4922 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11173,7 +11173,7 @@
 		(instances
 			(project "BREAD_Slice"
 				(path "/bfc0aadc-38cf-466e-a642-68fdc3138c78"
-					(reference "R4")
+					(reference "R14")
 					(unit 1)
 				)
 			)
@@ -11190,7 +11190,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "00000000-0000-0000-0000-000060af5f36")
-		(property "Reference" "D4"
+		(property "Reference" "D6"
 			(at 123.952 162.6616 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11254,7 +11254,7 @@
 		(instances
 			(project "BREAD_Slice"
 				(path "/bfc0aadc-38cf-466e-a642-68fdc3138c78"
-					(reference "D4")
+					(reference "D6")
 					(unit 1)
 				)
 			)
@@ -11579,7 +11579,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "0ebdb0eb-2c87-486f-b15e-ea15abf0c969")
-		(property "Reference" "C4"
+		(property "Reference" "C11"
 			(at 136.271 26.67 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11654,7 +11654,7 @@
 		(instances
 			(project "BREAD_Slice"
 				(path "/bfc0aadc-38cf-466e-a642-68fdc3138c78"
-					(reference "C4")
+					(reference "C11")
 					(unit 1)
 				)
 			)
@@ -11768,7 +11768,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "111dfdb5-0040-44c2-a5a1-accd4eb21b8c")
-		(property "Reference" "C5"
+		(property "Reference" "C12"
 			(at 181.991 26.67 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11843,7 +11843,7 @@
 		(instances
 			(project "BREAD_Slice"
 				(path "/bfc0aadc-38cf-466e-a642-68fdc3138c78"
-					(reference "C5")
+					(reference "C12")
 					(unit 1)
 				)
 			)
@@ -11957,7 +11957,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "e076a060-8304-4062-8623-59ca229c94e1")
-		(property "Reference" "C6"
+		(property "Reference" "C13"
 			(at 227.711 26.67 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12032,7 +12032,7 @@
 		(instances
 			(project "BREAD_Slice"
 				(path "/bfc0aadc-38cf-466e-a642-68fdc3138c78"
-					(reference "C6")
+					(reference "C13")
 					(unit 1)
 				)
 			)
@@ -12146,7 +12146,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "e2837878-338a-4b83-a214-905679fe8319")
-		(property "Reference" "C7"
+		(property "Reference" "C14"
 			(at 274.701 26.67 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12221,7 +12221,7 @@
 		(instances
 			(project "BREAD_Slice"
 				(path "/bfc0aadc-38cf-466e-a642-68fdc3138c78"
-					(reference "C7")
+					(reference "C14")
 					(unit 1)
 				)
 			)
@@ -14340,7 +14340,7 @@
 			)
 		)
 	)
-	(text "Microstep select, per driver\nJP1-3 = A1 MS1-3 ... JP10-12 = A4 MS1-3\nA4988 MS1-MS3 have internal pull-downs:\nopen = L, closed = H (VDD)\nMS1 MS2 MS3\n L   L   L   full step (all open)\n H   L   L   1/2\n L   H   L   1/4\n H   H   L   1/8\n H   H   H   1/16"
+	(text "Microstep select, per driver\nJP1-3 = A2 MS1-3 ... JP10-12 = A5 MS1-3\nA4988 MS1-MS3 have internal pull-downs:\nopen = L, closed = H (VDD)\nMS1 MS2 MS3\n L   L   L   full step (all open)\n H   L   L   1/2\n L   H   L   1/4\n H   H   L   1/8\n H   H   H   1/16"
 		(exclude_from_sim no)
 		(at 241.3 73.66 0)
 		(effects

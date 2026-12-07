@@ -496,7 +496,7 @@
 		(at 135 100)
 		(descr "Arduino Nano, http://www.mouser.com/pdfdocs/Gravitech_Arduino_Nano3_0.pdf")
 		(tags "Arduino Nano")
-		(property "Reference" "G1"
+		(property "Reference" "A1"
 			(at 7.6 29.8 0)
 			(layer "F.SilkS")
 			(uuid "7bfba61b-6752-4a45-9ee6-5984dcb15041")
@@ -518,7 +518,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "http://www.mouser.com/pdfdocs/Gravitech_Arduino_Nano3_0.pdf"
 			(at 0 0 0)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -824,7 +824,7 @@
 			(drill 1)
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
-			(net "Net-(G1-Pad1)")
+			(net "unconnected-(A1-D1{slash}TX-Pad1)")
 			(uuid "c3b3d7f4-943f-4cff-b180-87ef3e1bcbff")
 		)
 		(pad "2" thru_hole oval
@@ -833,7 +833,7 @@
 			(drill 1)
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
-			(net "Net-(G1-Pad2)")
+			(net "unconnected-(A1-D0{slash}RX-Pad2)")
 			(uuid "5b0a5a46-7b51-4262-a80e-d33dd1806615")
 		)
 		(pad "3" thru_hole oval
@@ -842,7 +842,7 @@
 			(drill 1)
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
-			(net "Net-(G1-Pad3)")
+			(net "unconnected-(A1-~{RESET}-Pad3)")
 			(uuid "57276367-9ce4-4738-88d7-6e8cb94c966c")
 		)
 		(pad "4" thru_hole oval
@@ -959,7 +959,7 @@
 			(drill 1)
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
-			(net "unconnected-(G1-D13-Pad16)")
+			(net "unconnected-(A1-D13-Pad16)")
 			(uuid "f73b5500-6337-4860-a114-6e307f65ec9f")
 		)
 		(pad "17" thru_hole oval
@@ -968,7 +968,7 @@
 			(drill 1)
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
-			(net "Net-(G1-Pad17)")
+			(net "unconnected-(A1-3V3-Pad17)")
 			(uuid "30c33e3e-fb78-498d-bffe-76273d527004")
 		)
 		(pad "18" thru_hole oval
@@ -977,7 +977,7 @@
 			(drill 1)
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
-			(net "Net-(G1-Pad18)")
+			(net "unconnected-(A1-AREF-Pad18)")
 			(uuid "e5217a0c-7f55-4c30-adda-7f8d95709d1b")
 		)
 		(pad "19" thru_hole oval
@@ -1040,7 +1040,7 @@
 			(drill 1)
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
-			(net "unconnected-(G1-A6-Pad25)")
+			(net "unconnected-(A1-A6-Pad25)")
 			(uuid "5c30b9b4-3014-4f50-9329-27a539b67e01")
 		)
 		(pad "26" thru_hole oval
@@ -1049,7 +1049,7 @@
 			(drill 1)
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
-			(net "unconnected-(G1-A7-Pad26)")
+			(net "unconnected-(A1-A7-Pad26)")
 			(uuid "e5b328f6-dc69-4905-ae98-2dc3200a51d6")
 		)
 		(pad "27" thru_hole oval
@@ -1068,7 +1068,7 @@
 			(drill 1)
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
-			(net "Net-(G1-Pad28)")
+			(net "unconnected-(A1-~{RESET}-Pad28)")
 			(uuid "cb721686-5255-4788-a3b0-ce4312e32eb7")
 		)
 		(pad "29" thru_hole oval
@@ -2379,7 +2379,7 @@
 		(at 173.62 60.425 180)
 		(descr "Pololu Breakout 16-pin 15.2x20.3mm 0.6x0.8\\")
 		(tags "Pololu Breakout")
-		(property "Reference" "A1"
+		(property "Reference" "A2"
 			(at 6.35 -2.54 0)
 			(layer "F.SilkS")
 			(uuid "a7531a95-7ca1-4f34-955e-18120cec99e6")
@@ -2401,7 +2401,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.pololu.com/product/2980/pictures"
 			(at 0 0 180)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -2709,7 +2709,7 @@
 			(drill 0.8)
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
-			(net "Net-(A1-Pad9)")
+			(net "unconnected-(A2-~{ENABLE}-Pad9)")
 			(uuid "f9c81c26-f253-4227-a69f-53e64841cfbe")
 		)
 		(pad "10" thru_hole oval
@@ -2745,7 +2745,7 @@
 			(drill 0.8)
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
-			(net "Net-(A1-Pad13)")
+			(net "Net-(A2-~{RESET})")
 			(uuid "1fa508ef-df83-4c99-846b-9acf535b3ad9")
 		)
 		(pad "14" thru_hole oval
@@ -2754,7 +2754,7 @@
 			(drill 0.8)
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
-			(net "Net-(A1-Pad13)")
+			(net "Net-(A2-~{RESET})")
 			(uuid "8fc062a7-114d-48eb-a8f8-71128838f380")
 		)
 		(pad "15" thru_hole oval
@@ -2794,7 +2794,7 @@
 		(at 174.67 83.285 180)
 		(descr "Pololu Breakout 16-pin 15.2x20.3mm 0.6x0.8\\")
 		(tags "Pololu Breakout")
-		(property "Reference" "A2"
+		(property "Reference" "A3"
 			(at 6.35 -2.54 0)
 			(layer "F.SilkS")
 			(uuid "e502d1d5-04b0-4d4b-b5c3-8c52d09668e7")
@@ -2816,7 +2816,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.pololu.com/product/2980/pictures"
 			(at 0 0 180)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -3124,7 +3124,7 @@
 			(drill 0.8)
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
-			(net "Net-(A2-Pad9)")
+			(net "unconnected-(A3-~{ENABLE}-Pad9)")
 			(uuid "9f80220c-1612-4589-b9ca-a5579617bdb8")
 		)
 		(pad "10" thru_hole oval
@@ -3160,7 +3160,7 @@
 			(drill 0.8)
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
-			(net "Net-(A2-Pad13)")
+			(net "Net-(A3-~{RESET})")
 			(uuid "e7bb7815-0d52-4bb8-b29a-8cf960bd2905")
 		)
 		(pad "14" thru_hole oval
@@ -3169,7 +3169,7 @@
 			(drill 0.8)
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
-			(net "Net-(A2-Pad13)")
+			(net "Net-(A3-~{RESET})")
 			(uuid "e0f06b5c-de63-4833-a591-ca9e19217a35")
 		)
 		(pad "15" thru_hole oval
@@ -3209,7 +3209,7 @@
 		(at 174.67 106.145 180)
 		(descr "Pololu Breakout 16-pin 15.2x20.3mm 0.6x0.8\\")
 		(tags "Pololu Breakout")
-		(property "Reference" "A3"
+		(property "Reference" "A4"
 			(at 6.35 -2.54 0)
 			(layer "F.SilkS")
 			(uuid "59ec3156-036e-4049-89db-91a9dd07095f")
@@ -3231,7 +3231,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.pololu.com/product/2980/pictures"
 			(at 0 0 180)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -3539,7 +3539,7 @@
 			(drill 0.8)
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
-			(net "Net-(A3-Pad9)")
+			(net "unconnected-(A4-~{ENABLE}-Pad9)")
 			(uuid "f9403623-c00c-4b71-bc5c-d763ff009386")
 		)
 		(pad "10" thru_hole oval
@@ -3575,7 +3575,7 @@
 			(drill 0.8)
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
-			(net "Net-(A3-Pad13)")
+			(net "Net-(A4-~{RESET})")
 			(uuid "a24ddb4f-c217-42ca-b6cb-d12da84fb2b9")
 		)
 		(pad "14" thru_hole oval
@@ -3584,7 +3584,7 @@
 			(drill 0.8)
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
-			(net "Net-(A3-Pad13)")
+			(net "Net-(A4-~{RESET})")
 			(uuid "6bf05d19-ba3e-4ba6-8a6f-4e0bc45ea3b2")
 		)
 		(pad "15" thru_hole oval
@@ -3624,7 +3624,7 @@
 		(at 174.67 129.64 180)
 		(descr "Pololu Breakout 16-pin 15.2x20.3mm 0.6x0.8\\")
 		(tags "Pololu Breakout")
-		(property "Reference" "A4"
+		(property "Reference" "A5"
 			(at 6.32 -2.46 0)
 			(layer "F.SilkS")
 			(uuid "d0fb0864-e79b-4bdc-8e8e-eed0cabe6d56")
@@ -3646,7 +3646,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.pololu.com/product/2980/pictures"
 			(at 0 0 180)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -3955,7 +3955,7 @@
 			(drill 0.8)
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
-			(net "Net-(A4-Pad9)")
+			(net "unconnected-(A5-~{ENABLE}-Pad9)")
 			(uuid "cb614b23-9af3-4aec-bed8-c1374e001510")
 		)
 		(pad "10" thru_hole oval
@@ -3991,7 +3991,7 @@
 			(drill 0.8)
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
-			(net "Net-(A4-Pad13)")
+			(net "Net-(A5-~{RESET})")
 			(uuid "6e68f0cd-800e-4167-9553-71fc59da1eeb")
 		)
 		(pad "14" thru_hole oval
@@ -4000,7 +4000,7 @@
 			(drill 0.8)
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
-			(net "Net-(A4-Pad13)")
+			(net "Net-(A5-~{RESET})")
 			(uuid "a4f86a46-3bc8-4daa-9125-a63f297eb114")
 		)
 		(pad "15" thru_hole oval
@@ -5871,7 +5871,7 @@
 			(drill 1)
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
-			(net "Net-(C3-Pad1)")
+			(net "Net-(J5-Pin_1)")
 			(uuid "53c85970-3e21-4fae-a84f-721cfc0513b5")
 		)
 		(pad "2" thru_hole oval
@@ -6231,7 +6231,7 @@
 			(drill 1.1)
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
-			(net "Net-(C3-Pad1)")
+			(net "Net-(J5-Pin_1)")
 			(uuid "13475e15-f37c-4de8-857e-1722b0c39513")
 		)
 		(pad "2" thru_hole circle
@@ -6262,7 +6262,7 @@
 		(at 179.91 68.205 -90)
 		(descr "SMD capacitor, aluminum electrolytic, Nichicon, 6.3x7.7mm")
 		(tags "capacitor electrolytic")
-		(property "Reference" "C5"
+		(property "Reference" "C12"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(uuid "cac28788-cf20-4469-9793-892d2d0949bf")
@@ -6713,7 +6713,7 @@
 		(at 179.91 114.56 -90)
 		(descr "SMD capacitor, aluminum electrolytic, Nichicon, 6.3x7.7mm")
 		(tags "capacitor electrolytic")
-		(property "Reference" "C7"
+		(property "Reference" "C14"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(uuid "7b2c89ba-553e-465f-a0bb-2b4781c3c5d7")
@@ -7164,7 +7164,7 @@
 		(at 179.91 91.065 -90)
 		(descr "SMD capacitor, aluminum electrolytic, Nichicon, 6.3x7.7mm")
 		(tags "capacitor electrolytic")
-		(property "Reference" "C6"
+		(property "Reference" "C13"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(uuid "7c8e198f-dd68-4862-8147-361a9f538d1d")
@@ -7615,7 +7615,7 @@
 		(at 178.75 44.55 -90)
 		(descr "SMD capacitor, aluminum electrolytic, Nichicon, 6.3x7.7mm")
 		(tags "capacitor electrolytic")
-		(property "Reference" "C4"
+		(property "Reference" "C11"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(uuid "09fe324a-1467-407a-b3b8-8868239eeb56")
@@ -8066,7 +8066,7 @@
 		(at 126.41 57.075 90)
 		(descr "Capacitor SMD 1210 (3225 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "capacitor")
-		(property "Reference" "C2"
+		(property "Reference" "C9"
 			(at 5 0 270)
 			(layer "B.SilkS")
 			(uuid "c70464ed-0b50-431c-adda-7977af932dcf")
@@ -8253,7 +8253,7 @@
 		(at 126.41 68.505 90)
 		(descr "Capacitor SMD 1210 (3225 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "capacitor")
-		(property "Reference" "C1"
+		(property "Reference" "C8"
 			(at 5 0 270)
 			(layer "B.SilkS")
 			(uuid "1277090a-a907-43ce-a895-2510ce1c3a41")
@@ -8440,7 +8440,7 @@
 		(at 139.745 60.425 180)
 		(descr "Diode SMD 1206 (3216 Metric), square (rectangular) end terminal, IPC_7351 nominal, (Body size source: http://www.tortai-tech.com/upload/download/2011102023233369053.pdf), generated with kicad-footprint-generator")
 		(tags "diode handsolder")
-		(property "Reference" "D1"
+		(property "Reference" "D3"
 			(at -1.855 1.825 180)
 			(layer "B.SilkS")
 			(uuid "82be7aae-5d06-4178-8c3e-98760c41b054")
@@ -8660,7 +8660,7 @@
 		(at 146.095 60.425 180)
 		(descr "Diode SMD 1206 (3216 Metric), square (rectangular) end terminal, IPC_7351 nominal, (Body size source: http://www.tortai-tech.com/upload/download/2011102023233369053.pdf), generated with kicad-footprint-generator")
 		(tags "diode handsolder")
-		(property "Reference" "D2"
+		(property "Reference" "D4"
 			(at -1.855 1.825 180)
 			(layer "B.SilkS")
 			(uuid "644ae9fc-3c8e-4089-866e-a12bf371c3e9")
@@ -8880,7 +8880,7 @@
 		(at 139.745 73.125 180)
 		(descr "Diode SMD 1206 (3216 Metric), square (rectangular) end terminal, IPC_7351 nominal, (Body size source: http://www.tortai-tech.com/upload/download/2011102023233369053.pdf), generated with kicad-footprint-generator")
 		(tags "diode handsolder")
-		(property "Reference" "D3"
+		(property "Reference" "D5"
 			(at 2.995 1.825 180)
 			(layer "B.SilkS")
 			(uuid "e472dac4-5b65-4920-b8b2-6065d140a69d")
@@ -9100,7 +9100,7 @@
 		(at 146.095 73.125 180)
 		(descr "Diode SMD 1206 (3216 Metric), square (rectangular) end terminal, IPC_7351 nominal, (Body size source: http://www.tortai-tech.com/upload/download/2011102023233369053.pdf), generated with kicad-footprint-generator")
 		(tags "diode handsolder")
-		(property "Reference" "D4"
+		(property "Reference" "D6"
 			(at -1.855 1.825 180)
 			(layer "B.SilkS")
 			(uuid "6c2d26bc-6eca-436c-8025-79f817bf57d6")
@@ -9320,7 +9320,7 @@
 		(at 139.745 54.075 180)
 		(descr "Resistor SMD 1206 (3216 Metric), square (rectangular) end terminal, IPC_7351 nominal with elongated pad for handsoldering. (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "resistor handsolder")
-		(property "Reference" "R1"
+		(property "Reference" "R11"
 			(at 0 1.82 180)
 			(layer "B.SilkS")
 			(uuid "eb667eea-300e-4ca7-8a6f-4b00de80cd45")
@@ -9520,7 +9520,7 @@
 		(at 146.095 54.075 180)
 		(descr "Resistor SMD 1206 (3216 Metric), square (rectangular) end terminal, IPC_7351 nominal with elongated pad for handsoldering. (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "resistor handsolder")
-		(property "Reference" "R2"
+		(property "Reference" "R12"
 			(at 0 1.82 180)
 			(layer "B.SilkS")
 			(uuid "afb8e687-4a13-41a1-b8c0-89a749e897fe")
@@ -9720,7 +9720,7 @@
 		(at 139.745 66.775 180)
 		(descr "Resistor SMD 1206 (3216 Metric), square (rectangular) end terminal, IPC_7351 nominal with elongated pad for handsoldering. (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "resistor handsolder")
-		(property "Reference" "R3"
+		(property "Reference" "R13"
 			(at 0 1.82 180)
 			(layer "B.SilkS")
 			(uuid "f3490fa5-5a27-423b-af60-53609669542c")
@@ -9920,7 +9920,7 @@
 		(at 146.095 66.775 180)
 		(descr "Resistor SMD 1206 (3216 Metric), square (rectangular) end terminal, IPC_7351 nominal with elongated pad for handsoldering. (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "resistor handsolder")
-		(property "Reference" "R4"
+		(property "Reference" "R14"
 			(at 0.605 3.015 180)
 			(layer "B.SilkS")
 			(uuid "e877bf4a-4210-4bd3-b7b0-806eb4affc5b")
@@ -10120,7 +10120,7 @@
 		(at 179.575 135.355 180)
 		(descr "Capacitor SMD 1210 (3225 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "capacitor")
-		(property "Reference" "C3"
+		(property "Reference" "C10"
 			(at 1.475 2.1 0)
 			(layer "B.SilkS")
 			(uuid "52cbfe3a-c215-40b5-9c8d-663bb80cd78d")
@@ -10275,7 +10275,7 @@
 			(size 1.15 2.7)
 			(layers "B.Cu" "B.Mask" "B.Paste")
 			(roundrect_rratio 0.217391)
-			(net "Net-(C3-Pad1)")
+			(net "Net-(J5-Pin_1)")
 			(pintype "passive")
 			(uuid "5aae8263-f6fa-4c9d-8286-75667a535cb0")
 		)
@@ -16830,7 +16830,7 @@
 		(end 160.92 55.345)
 		(width 0.5)
 		(layer "F.Cu")
-		(net "Net-(A1-Pad13)")
+		(net "Net-(A2-~{RESET})")
 		(uuid "9521094b-104f-4d91-b0a6-43169061c865")
 	)
 	(segment
@@ -16958,7 +16958,7 @@
 		(end 161.97 78.205)
 		(width 0.5)
 		(layer "F.Cu")
-		(net "Net-(A2-Pad13)")
+		(net "Net-(A3-~{RESET})")
 		(uuid "02538207-54a8-4266-8d51-23871852b2ff")
 	)
 	(segment
@@ -17086,7 +17086,7 @@
 		(end 161.97 101.065)
 		(width 0.5)
 		(layer "F.Cu")
-		(net "Net-(A3-Pad13)")
+		(net "Net-(A4-~{RESET})")
 		(uuid "e87a6f80-914f-4f62-9c9f-9ba62a88ee3d")
 	)
 	(segment
@@ -17246,7 +17246,7 @@
 		(end 161.97 124.56)
 		(width 0.5)
 		(layer "F.Cu")
-		(net "Net-(A4-Pad13)")
+		(net "Net-(A5-~{RESET})")
 		(uuid "e65bab67-68b7-4b22-a939-6f2c05164d2a")
 	)
 	(segment
@@ -17390,7 +17390,7 @@
 		(end 190.545 125.205)
 		(width 1.5)
 		(layer "F.Cu")
-		(net "Net-(C3-Pad1)")
+		(net "Net-(J5-Pin_1)")
 		(uuid "15699041-ed40-45ee-87d8-f5e206a88536")
 	)
 	(segment
@@ -17398,7 +17398,7 @@
 		(end 190.545 120.115)
 		(width 1.5)
 		(layer "F.Cu")
-		(net "Net-(C3-Pad1)")
+		(net "Net-(J5-Pin_1)")
 		(uuid "1bd80cf9-f42a-4aee-a408-9dbf4e81e625")
 	)
 	(segment
@@ -17406,7 +17406,7 @@
 		(end 189.275 118.845)
 		(width 1.5)
 		(layer "F.Cu")
-		(net "Net-(C3-Pad1)")
+		(net "Net-(J5-Pin_1)")
 		(uuid "26a22c19-4cc5-4237-9651-0edc4f854154")
 	)
 	(segment
@@ -17414,7 +17414,7 @@
 		(end 189.92 125.83)
 		(width 1.5)
 		(layer "F.Cu")
-		(net "Net-(C3-Pad1)")
+		(net "Net-(J5-Pin_1)")
 		(uuid "80095e91-6317-4cfb-9aea-884c9a1accc5")
 	)
 	(segment
@@ -17422,7 +17422,7 @@
 		(end 187.37 125.83)
 		(width 1.5)
 		(layer "F.Cu")
-		(net "Net-(C3-Pad1)")
+		(net "Net-(J5-Pin_1)")
 		(uuid "968a6172-7a4e-40ab-a78a-e4d03671e136")
 	)
 	(segment
@@ -17430,7 +17430,7 @@
 		(end 181.05 132.15)
 		(width 1)
 		(layer "B.Cu")
-		(net "Net-(C3-Pad1)")
+		(net "Net-(J5-Pin_1)")
 		(uuid "57f248a7-365e-4c42-b80d-5a7d1f9dfaf3")
 	)
 	(segment
@@ -17438,7 +17438,7 @@
 		(end 187.37 125.83)
 		(width 1)
 		(layer "B.Cu")
-		(net "Net-(C3-Pad1)")
+		(net "Net-(J5-Pin_1)")
 		(uuid "c346b00c-b5e0-4939-beb4-7f48172ef334")
 	)
 	(zone
