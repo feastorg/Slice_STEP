@@ -19972,7 +19972,7 @@
 		(dnp no)
 		(uuid "775b807b-0b80-476c-97ea-a89af4f11258")
 		(property "Reference" "R6"
-			(at 388.62 139.7 0)
+			(at 388.62 138.43 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -19982,8 +19982,8 @@
 				(justify left)
 			)
 		)
-		(property "Value" "10k"
-			(at 388.62 142.24 0)
+		(property "Value" "2.2k"
+			(at 388.62 140.97 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -20986,7 +20986,7 @@
 		)
 		(uuid "980fe17e-20a3-4ac9-84bd-d7fc904714d6")
 	)
-	(text "E_STOP (J1.6): high = run; low or unwired = every driver disabled (R2 100k).\nJP13 BENCH: close only off-Loaf (pulls the line up through R3). OPEN IN LOAF.\nD2 reads ESTOP_BUF through R4; firmware cannot drive the bus line.\nQ1 pulls the shared A4988 ~ENABLE low (outputs on) only while ESTOP_BUF is high.\nR6 pulls ~ENABLE high (outputs off); R5 holds Q1 off while U2 is unpowered.\nR7-R10 hold STEP low while the Nano is in reset."
+	(text "E_STOP (J1.6): high = run; low or unwired = every driver disabled (R2 100k).\nJP13 BENCH: close only off-Loaf (pulls the line up through R3). OPEN IN LOAF.\nD2 reads ESTOP_BUF through R4; firmware cannot drive the bus line.\nQ1 pulls the shared A4988 ~ENABLE low (outputs on) only while ESTOP_BUF is high.\nR6 pulls ~ENABLE high (outputs off); R5 holds Q1 off while U2 is unpowered.\nEach Pololu #1182 carrier pulls ~ENABLE down through 100k (25k for four), so R6 is 2.2k:\nwith Q1 off, ~ENABLE sits at 4.6 V, above the A4988 VIH of 0.7 x VDD = 3.5 V (10k gave 3.57 V).\nR7-R10 hold STEP low while the Nano is in reset."
 		(exclude_from_sim no)
 		(at 299.72 195.58 0)
 		(effects
