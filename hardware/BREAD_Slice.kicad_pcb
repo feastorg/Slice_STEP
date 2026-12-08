@@ -7,6 +7,11 @@
 		(legacy_teardrops no)
 	)
 	(paper "A4")
+	(title_block
+		(title "BREAD Slice / Stepper Motor Driver Carrier / SLC_STEP / G3 r1 12-2026")
+		(date "2026-12")
+		(rev "G3 r1")
+	)
 	(layers
 		(0 "F.Cu" signal)
 		(2 "B.Cu" signal)
@@ -18270,7 +18275,7 @@
 			)
 		)
 	)
-	(gr_text "BREAD Slice\nStepper Motor\nDriver Carrier\nSLC_STEP\nCam K Brooks\nR1 11-2026"
+	(gr_text "BREAD Slice\nStepper Motor\nDriver Carrier\nSLC_STEP\nG3 r1 12-2026"
 		(at 134 50 0)
 		(layer "F.SilkS")
 		(uuid "4aa97874-2fd2-414c-b381-9420384c2fd8")
