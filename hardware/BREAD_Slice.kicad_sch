@@ -16236,7 +16236,7 @@
 		(uuid "977dbe9d-da58-4c03-a061-d02c11c31a55")
 	)
 	(junction
-		(at 337.82 57.15)
+		(at 353.06 57.15)
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "457c3229-cd8d-4417-8fcd-485187c821f4")
@@ -16285,7 +16285,7 @@
 	)
 	(wire
 		(pts
-			(xy 337.82 57.15) (xy 337.82 45.72)
+			(xy 353.06 57.15) (xy 353.06 45.72)
 		)
 		(stroke
 			(width 0)
@@ -16315,7 +16315,7 @@
 	)
 	(wire
 		(pts
-			(xy 327.66 62.23) (xy 337.82 62.23)
+			(xy 327.66 62.23) (xy 353.06 62.23)
 		)
 		(stroke
 			(width 0)
@@ -16335,7 +16335,7 @@
 	)
 	(wire
 		(pts
-			(xy 327.66 57.15) (xy 337.82 57.15)
+			(xy 327.66 57.15) (xy 353.06 57.15)
 		)
 		(stroke
 			(width 0)
@@ -16416,7 +16416,7 @@
 				(justify right)
 			)
 		)
-		(property "Value" "100nF"
+		(property "Value" "100n 50V X7R"
 			(at 330.2 50.7936 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16576,7 +16576,7 @@
 				(justify right)
 			)
 		)
-		(property "Value" "22uF"
+		(property "Value" "22u 16V X5R"
 			(at 330.2 60.9536 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16658,7 +16658,7 @@
 			)
 		)
 		(property "Value" "AP63205"
-			(at 317.5 50.8 0)
+			(at 317.5 66.04 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -16917,7 +16917,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "4.7uH"
+		(property "Value" "4.7uH Isat>=1.4A"
 			(at 328.93 55.88 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16978,7 +16978,7 @@
 	)
 	(symbol
 		(lib_id "power:+5V")
-		(at 337.82 45.72 0)
+		(at 353.06 45.72 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -16989,7 +16989,7 @@
 		(fields_autoplaced yes)
 		(uuid "bccdf1a3-c69e-4eff-a9e6-ed3ffd90637f")
 		(property "Reference" "#PWR0403"
-			(at 337.82 49.53 0)
+			(at 353.06 49.53 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17000,7 +17000,7 @@
 			)
 		)
 		(property "Value" "+5V"
-			(at 337.82 40.64 0)
+			(at 353.06 40.64 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -17010,7 +17010,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 337.82 45.72 0)
+			(at 353.06 45.72 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17021,7 +17021,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 337.82 45.72 0)
+			(at 353.06 45.72 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17032,7 +17032,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 337.82 45.72 0)
+			(at 353.06 45.72 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17056,7 +17056,7 @@
 	)
 	(symbol
 		(lib_id "Device:C_Small")
-		(at 337.82 59.69 180)
+		(at 353.06 59.69 180)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -17067,7 +17067,7 @@
 		(fields_autoplaced yes)
 		(uuid "1c4c4c31-8508-441d-ba2d-325a507e9bc5")
 		(property "Reference" "C4"
-			(at 340.36 58.4136 0)
+			(at 355.6 58.4136 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -17077,8 +17077,8 @@
 				(justify right)
 			)
 		)
-		(property "Value" "22uF"
-			(at 340.36 60.9536 0)
+		(property "Value" "22u 16V X5R"
+			(at 355.6 60.9536 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -17089,7 +17089,7 @@
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_1206_3216Metric"
-			(at 337.82 59.69 0)
+			(at 353.06 59.69 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17100,7 +17100,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 337.82 59.69 0)
+			(at 353.06 59.69 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17111,7 +17111,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 337.82 59.69 0)
+			(at 353.06 59.69 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17333,7 +17333,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "22uF"
+		(property "Value" "22u 25V X5R"
 			(at 311.15 21.5837 0)
 			(show_name no)
 			(do_not_autoplace no)
