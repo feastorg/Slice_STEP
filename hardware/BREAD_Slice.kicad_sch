@@ -21173,7 +21173,7 @@
 		)
 		(uuid "0b76977a-447f-43ae-b444-8c5c7cb918fa")
 	)
-	(text "Not fitted on this revision: the template's build-option-B input parts\n(SM4007PL reverse diode, 47u 25V bulk and 100n at the Nano VIN, all DNP there).\nTheir template spots are taken, and +12V reaches the Nano VIN pin only by\nre-routing the bus and signal tracks; left for the next board revision (#11)."
+	(text "Build option B (12 V to Nano VIN) is not offered on this revision; see r2.\nIts template parts (SM4007PL reverse diode, 47u 25V bulk and 100n at the Nano VIN)\nare not fitted: their spots are taken, and +12V reaches the Nano VIN pin only by\nre-routing the bus and signal tracks (#11)."
 		(exclude_from_sim no)
 		(at 25.4 200.66 0)
 		(effects
