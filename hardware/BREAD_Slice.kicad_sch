@@ -5,7 +5,7 @@
 	(uuid "bfc0aadc-38cf-466e-a642-68fdc3138c78")
 	(paper "A3")
 	(title_block
-		(title "BREAD Slice / Stepper Motor Driver Carrier / SLC_STEP / G3 r1 12-2026")
+		(title "SLC_STEP G3 r1")
 		(date "2026-12")
 		(rev "G3 r1")
 	)
