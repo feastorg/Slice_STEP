@@ -9,7 +9,7 @@ jumper. The bus E-stop disables every driver's outputs in hardware.
 **Board:** S, 70 × 100 mm · **MCU:** Arduino Nano, socketed ·
 **Generation:** G3 · details in [`slice.yaml`](slice.yaml)
 
-**Site:** [schematic, board renders and fab outputs](https://feastorg.github.io/Slice_STEP/)
+**Site:** [schematic, board renders and fab outputs](https://feastorg.github.io/hardware/Slice_STEP/)
 
 ## Connections
 
