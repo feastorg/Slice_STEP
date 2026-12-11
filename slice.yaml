@@ -1,5 +1,5 @@
-# slice.yaml: BREAD Slice manifest, schema 2.2 (bread-infra spec/slice/slice-manifest-spec.md)
-schema_version: '2.2'
+# slice.yaml: BREAD Slice manifest, schema 2.3 (bread-infra spec/slice/slice-manifest-spec.md)
+schema_version: '2.3'
 id: slice-step
 name: Stepper Motor Driver Carrier
 summary: 4-channel stepper motor driver slice using A4988 carrier modules.
@@ -14,6 +14,15 @@ hardware:
     thickness: 1.6mm
   mounting:
     pattern: slice-S-v0
+  heights:
+    A2: 18.9
+    A3: 18.9
+    A4: 18.9
+    A5: 18.9
+    J2: 10.0
+    J3: 10.0
+    J4: 10.0
+    J6: 10.0
   mcu:
     form_factor: nano
   core: v1
