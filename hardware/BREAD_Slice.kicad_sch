@@ -9159,7 +9159,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "10uF 50V"
+		(property "Value" "10u 50V X7R"
 			(at 43.561 35.433 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9203,7 +9203,18 @@
 				)
 			)
 		)
-		(property "Part #" "CL32B106KBJNNNE"
+		(property "MPN" "CS3225X7R106K500NRL"
+			(at 40.64 27.94 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 0.762 0.762)
+				)
+			)
+		)
+		(property "LCSC" "C2918502"
 			(at 40.64 27.94 0)
 			(hide yes)
 			(show_name no)
@@ -9660,6 +9671,30 @@
 				)
 			)
 		)
+		(property "MPN" "A000005"
+			(at 44.45 88.9 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+					(italic yes)
+				)
+			)
+		)
+		(property "LCSC" "hand"
+			(at 44.45 88.9 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+					(italic yes)
+				)
+			)
+		)
 		(property "Datasheet" "http://www.mouser.com/pdfdocs/Gravitech_Arduino_Nano3_0.pdf"
 			(at 44.45 88.9 0)
 			(hide yes)
@@ -9891,6 +9926,28 @@
 			)
 		)
 		(property "Footprint" "Connector_PinSocket_2.54mm:PinSocket_1x10_P2.54mm_Horizontal"
+			(at 35.56 36.83 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "PPTC101LGBN-RC"
+			(at 35.56 36.83 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "hand"
 			(at 35.56 36.83 0)
 			(hide yes)
 			(show_name no)
@@ -10215,7 +10272,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "10uF 50V"
+		(property "Value" "10u 50V X7R"
 			(at 56.261 35.433 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10259,7 +10316,18 @@
 				)
 			)
 		)
-		(property "Part #" "CL32B106KBJNNNE"
+		(property "MPN" "CS3225X7R106K500NRL"
+			(at 53.34 27.94 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 0.762 0.762)
+				)
+			)
+		)
+		(property "LCSC" "C2918502"
 			(at 53.34 27.94 0)
 			(hide yes)
 			(show_name no)
@@ -10493,6 +10561,30 @@
 				(justify left)
 			)
 		)
+		(property "MPN" "1182"
+			(at 116.205 60.96 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "LCSC" "hand"
+			(at 116.205 60.96 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
 		(property "Datasheet" "https://www.pololu.com/product/2980/pictures"
 			(at 111.76 49.53 0)
 			(hide yes)
@@ -10504,7 +10596,7 @@
 				)
 			)
 		)
-		(property "Description" ""
+		(property "Description" "Pololu A4988 carrier (1182), socketed in two 1x08 2.54 mm female headers (hand list)"
 			(at 109.22 41.91 0)
 			(hide yes)
 			(show_name no)
@@ -10615,6 +10707,30 @@
 				(justify left)
 			)
 		)
+		(property "MPN" "1182"
+			(at 161.925 60.96 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "LCSC" "hand"
+			(at 161.925 60.96 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
 		(property "Datasheet" "https://www.pololu.com/product/2980/pictures"
 			(at 157.48 49.53 0)
 			(hide yes)
@@ -10626,7 +10742,7 @@
 				)
 			)
 		)
-		(property "Description" ""
+		(property "Description" "Pololu A4988 carrier (1182), socketed in two 1x08 2.54 mm female headers (hand list)"
 			(at 154.94 41.91 0)
 			(hide yes)
 			(show_name no)
@@ -10737,6 +10853,30 @@
 				(justify left)
 			)
 		)
+		(property "MPN" "1182"
+			(at 206.375 60.96 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "LCSC" "hand"
+			(at 206.375 60.96 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
 		(property "Datasheet" "https://www.pololu.com/product/2980/pictures"
 			(at 201.93 49.53 0)
 			(hide yes)
@@ -10748,7 +10888,7 @@
 				)
 			)
 		)
-		(property "Description" ""
+		(property "Description" "Pololu A4988 carrier (1182), socketed in two 1x08 2.54 mm female headers (hand list)"
 			(at 199.39 41.91 0)
 			(hide yes)
 			(show_name no)
@@ -10859,6 +10999,30 @@
 				(justify left)
 			)
 		)
+		(property "MPN" "1182"
+			(at 253.365 60.96 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "LCSC" "hand"
+			(at 253.365 60.96 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
 		(property "Datasheet" "https://www.pololu.com/product/2980/pictures"
 			(at 248.92 49.53 0)
 			(hide yes)
@@ -10870,7 +11034,7 @@
 				)
 			)
 		)
-		(property "Description" ""
+		(property "Description" "Pololu A4988 carrier (1182), socketed in two 1x08 2.54 mm female headers (hand list)"
 			(at 246.38 41.91 0)
 			(hide yes)
 			(show_name no)
@@ -11345,7 +11509,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "10uF 50V"
+		(property "Value" "10u 100V X7S"
 			(at 71.12 142.24 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11389,7 +11553,18 @@
 				)
 			)
 		)
-		(property "Part #" "CL32B106KBJNNNE"
+		(property "MPN" "GRM32EC72A106KE05L"
+			(at 55.88 144.78 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 0.762 0.762)
+				)
+			)
+		)
+		(property "LCSC" "C576517"
 			(at 55.88 144.78 0)
 			(hide yes)
 			(show_name no)
@@ -11460,6 +11635,28 @@
 			)
 		)
 		(property "Footprint" "TerminalBlock_TE-Connectivity:TerminalBlock_TE_282834-2_1x02_P2.54mm_Horizontal"
+			(at 60.96 151.13 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "282834-2"
+			(at 60.96 151.13 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "hand"
 			(at 60.96 151.13 0)
 			(hide yes)
 			(show_name no)
@@ -11857,6 +12054,28 @@
 				)
 			)
 		)
+		(property "MPN" "PEC03SAAN"
+			(at 55.88 163.83 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "hand"
+			(at 55.88 163.83 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(property "Datasheet" ""
 			(at 55.88 163.83 0)
 			(hide yes)
@@ -11868,7 +12087,7 @@
 				)
 			)
 		)
-		(property "Description" ""
+		(property "Description" "1x03 2.54 mm male header and one 2-pin shunt, the VMOT source jumper (hand list)"
 			(at 55.88 163.83 0)
 			(hide yes)
 			(show_name no)
@@ -12018,6 +12237,28 @@
 				)
 			)
 		)
+		(property "MPN" "282834-8"
+			(at 262.89 113.03 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "hand"
+			(at 262.89 113.03 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(property "Datasheet" ""
 			(at 262.89 113.03 0)
 			(hide yes)
@@ -12107,6 +12348,28 @@
 			)
 		)
 		(property "Footprint" "TerminalBlock_TE-Connectivity:TerminalBlock_TE_282834-8_1x08_P2.54mm_Horizontal"
+			(at 228.6 113.03 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "282834-8"
+			(at 228.6 113.03 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "hand"
 			(at 228.6 113.03 0)
 			(hide yes)
 			(show_name no)
@@ -12216,6 +12479,28 @@
 				)
 			)
 		)
+		(property "MPN" "282834-4"
+			(at 184.15 111.76 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "hand"
+			(at 184.15 111.76 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(property "Datasheet" ""
 			(at 184.15 111.76 0)
 			(hide yes)
@@ -12301,6 +12586,28 @@
 				)
 			)
 		)
+		(property "MPN" "1206W4F1001T5E"
+			(at 129.54 87.122 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C4410"
+			(at 129.54 87.122 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(property "Datasheet" ""
 			(at 129.54 88.9 0)
 			(hide yes)
@@ -12360,7 +12667,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "5V"
+		(property "Value" "5V1"
 			(at 123.952 95.123 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12372,6 +12679,28 @@
 			)
 		)
 		(property "Footprint" "Diode_SMD:D_1206_3216Metric_Pad1.42x1.75mm_HandSolder"
+			(at 121.92 93.98 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "TZMC5V1-GS18"
+			(at 121.92 93.98 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C145431"
 			(at 121.92 93.98 0)
 			(hide yes)
 			(show_name no)
@@ -12538,6 +12867,28 @@
 				)
 			)
 		)
+		(property "MPN" "1206W4F1001T5E"
+			(at 129.54 108.712 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C4410"
+			(at 129.54 108.712 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(property "Datasheet" ""
 			(at 129.54 110.49 0)
 			(hide yes)
@@ -12597,7 +12948,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "5V"
+		(property "Value" "5V1"
 			(at 123.952 116.713 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12609,6 +12960,28 @@
 			)
 		)
 		(property "Footprint" "Diode_SMD:D_1206_3216Metric_Pad1.42x1.75mm_HandSolder"
+			(at 121.92 115.57 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "TZMC5V1-GS18"
+			(at 121.92 115.57 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C145431"
 			(at 121.92 115.57 0)
 			(hide yes)
 			(show_name no)
@@ -12775,6 +13148,28 @@
 				)
 			)
 		)
+		(property "MPN" "1206W4F1001T5E"
+			(at 129.54 134.112 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C4410"
+			(at 129.54 134.112 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(property "Datasheet" ""
 			(at 129.54 135.89 0)
 			(hide yes)
@@ -12834,7 +13229,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "5V"
+		(property "Value" "5V1"
 			(at 123.952 142.113 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12846,6 +13241,28 @@
 			)
 		)
 		(property "Footprint" "Diode_SMD:D_1206_3216Metric_Pad1.42x1.75mm_HandSolder"
+			(at 121.92 140.97 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "TZMC5V1-GS18"
+			(at 121.92 140.97 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C145431"
 			(at 121.92 140.97 0)
 			(hide yes)
 			(show_name no)
@@ -13012,6 +13429,28 @@
 				)
 			)
 		)
+		(property "MPN" "1206W4F1001T5E"
+			(at 129.54 156.972 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C4410"
+			(at 129.54 156.972 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(property "Datasheet" ""
 			(at 129.54 158.75 0)
 			(hide yes)
@@ -13071,7 +13510,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "5V"
+		(property "Value" "5V1"
 			(at 123.952 164.973 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13083,6 +13522,28 @@
 			)
 		)
 		(property "Footprint" "Diode_SMD:D_1206_3216Metric_Pad1.42x1.75mm_HandSolder"
+			(at 121.92 163.83 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "TZMC5V1-GS18"
+			(at 121.92 163.83 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C145431"
 			(at 121.92 163.83 0)
 			(hide yes)
 			(show_name no)
@@ -13504,7 +13965,18 @@
 				)
 			)
 		)
-		(property "Part #" "EEHZA1H330XP"
+		(property "MPN" "EEHZA1H330XP"
+			(at 133.35 21.59 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 0.762 0.762)
+				)
+			)
+		)
+		(property "LCSC" "C178637"
 			(at 133.35 21.59 0)
 			(hide yes)
 			(show_name no)
@@ -13693,7 +14165,18 @@
 				)
 			)
 		)
-		(property "Part #" "EEHZA1H330XP"
+		(property "MPN" "EEHZA1H330XP"
+			(at 179.07 21.59 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 0.762 0.762)
+				)
+			)
+		)
+		(property "LCSC" "C178637"
 			(at 179.07 21.59 0)
 			(hide yes)
 			(show_name no)
@@ -13882,7 +14365,18 @@
 				)
 			)
 		)
-		(property "Part #" "EEHZA1H330XP"
+		(property "MPN" "EEHZA1H330XP"
+			(at 224.79 21.59 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 0.762 0.762)
+				)
+			)
+		)
+		(property "LCSC" "C178637"
 			(at 224.79 21.59 0)
 			(hide yes)
 			(show_name no)
@@ -14071,7 +14565,18 @@
 				)
 			)
 		)
-		(property "Part #" "EEHZA1H330XP"
+		(property "MPN" "EEHZA1H330XP"
+			(at 271.78 21.59 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 0.762 0.762)
+				)
+			)
+		)
+		(property "LCSC" "C178637"
 			(at 271.78 21.59 0)
 			(hide yes)
 			(show_name no)
@@ -16460,7 +16965,18 @@
 				)
 			)
 		)
-		(property "MPN" "CC1206KRX7R9BB104"
+		(property "MPN" "CL31B104KBCNNNC"
+			(at 327.66 49.53 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C24497"
 			(at 327.66 49.53 0)
 			(hide yes)
 			(show_name no)
@@ -16631,7 +17147,18 @@
 				)
 			)
 		)
-		(property "MPN" "C3216X5R1C226M160AB"
+		(property "MPN" "CL31A226KAHNNNE"
+			(at 327.66 59.69 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C12891"
 			(at 327.66 59.69 0)
 			(hide yes)
 			(show_name no)
@@ -16700,7 +17227,18 @@
 				)
 			)
 		)
-		(property "Part #" "AP63205WU-7"
+		(property "MPN" "AP63205WU-7"
+			(at 317.5 50.8 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C2071056"
 			(at 317.5 50.8 0)
 			(hide yes)
 			(show_name no)
@@ -16994,6 +17532,17 @@
 				)
 			)
 		)
+		(property "LCSC" "C2045343"
+			(at 327.66 54.61 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "08fe19ed-25ab-4a21-9079-d5ed68279c84")
 		)
@@ -17154,7 +17703,18 @@
 				)
 			)
 		)
-		(property "MPN" "C3216X5R1C226M160AB"
+		(property "MPN" "CL31A226KAHNNNE"
+			(at 353.06 59.69 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C12891"
 			(at 353.06 59.69 0)
 			(hide yes)
 			(show_name no)
@@ -17421,7 +17981,18 @@
 				)
 			)
 		)
-		(property "MPN" "C3216X5R1E226M160AB"
+		(property "MPN" "CL31A226KAHNNNE"
+			(at 308.61 22.86 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C12891"
 			(at 308.61 22.86 0)
 			(hide yes)
 			(show_name no)
@@ -18016,7 +18587,18 @@
 				(justify left top)
 			)
 		)
-		(property "Part #" "WS2812B-4020"
+		(property "MPN" "WS2812B-4020"
+			(at 307.34 107.95 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "hand"
 			(at 307.34 107.95 0)
 			(hide yes)
 			(show_name no)
@@ -18115,7 +18697,18 @@
 				)
 			)
 		)
-		(property "Part #" "CC0805KRX7R9BB104"
+		(property "MPN" "CC0805KRX7R9BB104"
+			(at 322.58 107.95 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C49678"
 			(at 322.58 107.95 0)
 			(hide yes)
 			(show_name no)
@@ -18432,7 +19025,18 @@
 				)
 			)
 		)
-		(property "MPN" "RC0805FR-071KL"
+		(property "MPN" "0805W8F1001T5E"
+			(at 309.88 148.59 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C17513"
 			(at 309.88 148.59 0)
 			(hide yes)
 			(show_name no)
@@ -18510,7 +19114,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "SN74LVC1G17DBV"
+		(property "Value" "74LVC1G17"
 			(at 337.82 140.97 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18532,7 +19136,7 @@
 				)
 			)
 		)
-		(property "Part #" "SN74LVC1G17DBVR"
+		(property "MPN" "74LVC1G17W5-7"
 			(at 332.74 148.59 0)
 			(hide yes)
 			(show_name no)
@@ -18543,7 +19147,18 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn74lvc1g17.pdf"
+		(property "LCSC" "C151394"
+			(at 332.74 148.59 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" "https://www.diodes.com/assets/Datasheets/74LVC1G17.pdf"
 			(at 332.74 148.59 0)
 			(hide yes)
 			(show_name no)
@@ -18665,7 +19280,18 @@
 				)
 			)
 		)
-		(property "MPN" "RC0805FR-07100KL"
+		(property "MPN" "0805W8F1003T5E"
+			(at 317.5 153.67 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C149504"
 			(at 317.5 153.67 0)
 			(hide yes)
 			(show_name no)
@@ -18949,7 +19575,18 @@
 				)
 			)
 		)
-		(property "MPN" "RC0805FR-0710KL"
+		(property "MPN" "0805W8F1002T5E"
+			(at 317.5 132.08 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C17414"
 			(at 317.5 132.08 0)
 			(hide yes)
 			(show_name no)
@@ -19336,7 +19973,18 @@
 				)
 			)
 		)
-		(property "MPN" "RC0805FR-071KL"
+		(property "MPN" "0805W8F1001T5E"
+			(at 345.44 156.21 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C17513"
 			(at 345.44 156.21 0)
 			(hide yes)
 			(show_name no)
@@ -19442,7 +20090,18 @@
 				)
 			)
 		)
-		(property "Part #" "CC0805KRX7R9BB104"
+		(property "MPN" "CC0805KRX7R9BB104"
+			(at 299.72 134.62 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C49678"
 			(at 299.72 134.62 0)
 			(hide yes)
 			(show_name no)
@@ -19730,7 +20389,18 @@
 				)
 			)
 		)
-		(property "MPN" "2N7002-7-F"
+		(property "MPN" "2N7002"
+			(at 383.54 152.4 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C8545"
 			(at 383.54 152.4 0)
 			(hide yes)
 			(show_name no)
@@ -19922,7 +20592,18 @@
 				)
 			)
 		)
-		(property "MPN" "RC0805FR-07100KL"
+		(property "MPN" "0805W8F1003T5E"
+			(at 373.38 157.48 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C149504"
 			(at 373.38 157.48 0)
 			(hide yes)
 			(show_name no)
@@ -20147,7 +20828,18 @@
 				)
 			)
 		)
-		(property "MPN" "RC0805FR-072K2L"
+		(property "MPN" "0805W8F2201T5E"
+			(at 386.08 140.97 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C17520"
 			(at 386.08 140.97 0)
 			(hide yes)
 			(show_name no)
@@ -20352,7 +21044,18 @@
 				)
 			)
 		)
-		(property "MPN" "RC0805FR-07100KL"
+		(property "MPN" "0805W8F1003T5E"
+			(at 300.99 210.82 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C149504"
 			(at 300.99 210.82 0)
 			(hide yes)
 			(show_name no)
@@ -20561,7 +21264,18 @@
 				)
 			)
 		)
-		(property "MPN" "RC0805FR-07100KL"
+		(property "MPN" "0805W8F1003T5E"
+			(at 316.23 210.82 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C149504"
 			(at 316.23 210.82 0)
 			(hide yes)
 			(show_name no)
@@ -20770,7 +21484,18 @@
 				)
 			)
 		)
-		(property "MPN" "RC0805FR-07100KL"
+		(property "MPN" "0805W8F1003T5E"
+			(at 331.47 210.82 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C149504"
 			(at 331.47 210.82 0)
 			(hide yes)
 			(show_name no)
@@ -20979,7 +21704,18 @@
 				)
 			)
 		)
-		(property "MPN" "RC0805FR-07100KL"
+		(property "MPN" "0805W8F1003T5E"
+			(at 346.71 210.82 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C149504"
 			(at 346.71 210.82 0)
 			(hide yes)
 			(show_name no)

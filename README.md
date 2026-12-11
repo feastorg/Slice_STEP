@@ -49,13 +49,14 @@ drives the status LED as on every core v1 Slice. Each STEP line has a
 
 ## E-stop
 
-E_STOP (J1 pin 6) goes through 1k to an SN74LVC1G17 buffer, with 100k to
+E_STOP (J1 pin 6) goes through 1k to a 74LVC1G17 buffer, with 100k to
 GND, so a low or unwired line reads as stop. The buffer's output reaches
 D2 through 1k, and switches a 2N7002 that pulls the four drivers' shared
-~ENABLE low. A 10k pull-up holds ~ENABLE high, outputs off, whenever the
-line is low, the buffer is unpowered (100k holds the 2N7002 off) or the
-Nano has not started. The BENCH jumper (JP13, silked OPEN IN LOAF) pulls
-the line up through 10k for bench use only; leave it open in a Loaf.
+~ENABLE low. A 2.2k pull-up (R6) holds ~ENABLE high, outputs off,
+whenever the line is low, the buffer is unpowered (100k holds the 2N7002
+off) or the Nano has not started. The BENCH jumper (JP13, silked OPEN IN
+LOAF) pulls the line up through 10k for bench use only; leave it open in
+a Loaf.
 
 ## Microstep mode
 
@@ -81,13 +82,13 @@ The Nano does not drive these pins.
 - Motor supply (VMOT, the M_POWER net): 12 V from the bus (J5 pins 2-3)
   or 8-35 V from J6 (J5 pins 1-2). 8-35 V is the A4988 carrier's motor
   supply range (Pololu #1182); the custom input's bypass capacitor C10 is
-  rated 50 V.
+  rated 100 V.
 - Current, total for all four drivers (IPC-2221, 1 oz outer copper):
-  - 12 V mode: the run from the bus is at least 1.4 mm wide up to the
-    existing 1.0 mm run into J5 pin 3, which limits it to about 2.4 A for
-    a 10 C rise (3.2 A for 20 C). The return flows through the GND-GNDPWR
-    tie NT1, a 2.0 mm bridge (3.95 A for 10 C), and a 1.8 mm GNDPWR trunk
-    to the bus ground pins (3.7 A for 10 C).
+  - 12 V mode: the run from the bus pins to J5 pin 3 narrows to 1.3 mm,
+    which limits it to about 2.9 A for a 10 C rise (3.9 A for 20 C). The
+    return flows through the GND-GNDPWR tie NT1, a 2.0 mm bridge (3.95 A
+    for 10 C), and a 1.8 mm GNDPWR trunk to the bus ground pins (3.7 A for
+    10 C).
   - Custom mode: the run from J6 pin 1 to J5 pin 1 is 1.5 mm, about 4.3 A
     for 20 C.
   - All of it passes through the J5 jumper, so it is also capped by the
@@ -114,7 +115,7 @@ Figures from Panasonic's ZA series catalogue (01-Sep-25):
 ## Status
 
 - Built: not yet built. The silkscreen title reads
-  `BREAD Slice / Stepper Motor / Driver Carrier / SLC_STEP / R1 11-2026`.
+  `BREAD Slice / Stepper Motor / Driver Carrier / SLC_STEP / G3 r1 12-2026`.
 - Tested: no bench records yet.
 - Known issues: the core v1 follow-up issue (open items from this
   round: part numbers, the carriers' RESET pins, the module and heatsink
