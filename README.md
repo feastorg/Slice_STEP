@@ -112,14 +112,35 @@ Figures from Panasonic's ZA series catalogue (01-Sep-25):
   33 uF against the carrier's ">= 47 uF" advice, with 40 mohm ESR in place
   of the earlier part's 680 mohm.
 
+### Driver carriers and heatsinks
+
+Each Pololu A4988 carrier (#1182) plugs into two 1x08 2.54 mm female
+headers, 8.5 mm tall (Sullins PPTC081LFBN-RC or equal). Above the board,
+from Pololu's dimension drawing (md09b, 15 Dec 2015): 8.5 mm socket,
+2.5 mm header spacer, 1.57 mm carrier board, then its parts to 1.8 mm,
+for 14.4 mm in all.
+
+- Without a heatsink, run each driver at 1 A per phase or less, the
+  carrier's rating with no heat sink or forced air (Pololu #1182).
+- Above that, fit the 9 x 9 x 5 mm stick-on aluminium heatsink these
+  carriers are commonly sold with, centred on the A4988. Its base then
+  covers only the chip and the edges of three small chip parts beside it,
+  and clears the tall capacitor and the trimmer. With the A4988 (1.0 mm
+  maximum) and about 0.25 mm of thermal tape, the heatsink top is 18.9 mm
+  above the board, 2.7 mm under the 21.57 mm case roof. A taller one
+  has at most 7.0 mm, tape included, above the chip.
+
+`slice.yaml` declares the carriers at 18.9 mm, and the TE 282834 terminal
+blocks at 10.0 mm (TE drawing 282834 rev D); none of these has a 3D model.
+
 ## Status
 
 - Built: not yet built. The silkscreen title reads
   `BREAD Slice / Stepper Motor / Driver Carrier / SLC_STEP / G3 r1 12-2026`.
 - Tested: no bench records yet.
 - Known issues: the core v1 follow-up issue (open items from this
-  round: part numbers, the carriers' RESET pins, the module and heatsink
-  height against the case roof, the J5 +12V run width, firmware E-stop).
+  round: part numbers, the carriers' RESET pins, the J5 +12V run width,
+  firmware E-stop).
 
 ## Use
 
