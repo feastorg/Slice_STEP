@@ -19017,112 +19017,112 @@
 		(uuid "be4b72db-0e02-4d9b-844a-aff689b4e648")
 	)
 	(gr_text "GND"
-		(at 172.25 106.145 0)
+		(at 171.95 106.145 0)
 		(layer "F.SilkS")
 		(uuid "bff81813-536f-4f95-b914-1131645cd7c2")
 		(effects
 			(font
-				(size 0.5 0.5)
-				(thickness 0.125)
+				(size 0.8 0.8)
+				(thickness 0.15)
 			)
 		)
 	)
 	(gr_text "GND"
-		(at 172.25 129.64 0)
+		(at 171.95 129.64 0)
 		(layer "F.SilkS")
 		(uuid "e5ca6752-8bd4-4cf6-a117-bad1f9383ac7")
 		(effects
 			(font
-				(size 0.5 0.5)
-				(thickness 0.125)
+				(size 0.8 0.8)
+				(thickness 0.15)
 			)
 		)
 	)
 	(gr_text "GND"
-		(at 177.35 60.425 0)
+		(at 177.65 60.425 0)
 		(layer "F.SilkS")
 		(uuid "1b4ad920-17b2-42a5-9009-b40b907e1779")
 		(effects
 			(font
-				(size 0.5 0.5)
-				(thickness 0.125)
+				(size 0.8 0.8)
+				(thickness 0.15)
 			)
 		)
 	)
 	(gr_text "GND"
-		(at 177.35 83.285 0)
+		(at 177.65 83.285 0)
 		(layer "F.SilkS")
 		(uuid "dc5b3e0d-3130-497d-9cd9-8455005a609b")
 		(effects
 			(font
-				(size 0.5 0.5)
-				(thickness 0.125)
+				(size 0.8 0.8)
+				(thickness 0.15)
 			)
 		)
 	)
 	(gr_text "12V"
-		(at 189.656 113.765 90)
+		(at 189.656 113.5 90)
 		(layer "F.SilkS")
 		(uuid "d6521917-7bc5-4a02-a616-d7cf2a05acf5")
 		(effects
 			(font
-				(size 0.5 0.5)
-				(thickness 0.125)
+				(size 0.8 0.8)
+				(thickness 0.15)
 			)
 		)
 	)
 	(gr_text "OUT"
-		(at 189.656 116.305 90)
+		(at 189.656 116.5 90)
 		(layer "F.SilkS")
 		(uuid "2c60448a-e30f-46b2-89e1-a44f51688efc")
 		(effects
 			(font
-				(size 0.5 0.5)
-				(thickness 0.125)
+				(size 0.8 0.8)
+				(thickness 0.15)
 			)
 		)
 	)
 	(gr_text "CUSTOM"
-		(at 189.656 118.972 90)
+		(at 191.6 118.845 90)
 		(layer "F.SilkS")
 		(uuid "901440f4-e2a6-4447-83cc-f58a2b26f5c4")
 		(effects
 			(font
-				(size 0.5 0.5)
-				(thickness 0.125)
+				(size 0.8 0.8)
+				(thickness 0.15)
 			)
 		)
 	)
 	(gr_text "-"
-		(at 191.25 123.3 90)
+		(at 191.6 123.29 90)
 		(layer "F.SilkS")
 		(uuid "b74db697-295f-4781-9417-43b8e57839fc")
 		(effects
 			(font
-				(size 0.5 0.5)
-				(thickness 0.125)
+				(size 0.8 0.8)
+				(thickness 0.15)
 			)
 		)
 	)
 	(gr_text "+"
-		(at 191.25 125.9 90)
+		(at 191.6 125.83 90)
 		(layer "F.SilkS")
 		(uuid "22c25183-2abb-467c-9571-4ded312d2bfb")
 		(effects
 			(font
-				(size 0.5 0.5)
-				(thickness 0.125)
+				(size 0.8 0.8)
+				(thickness 0.15)
 			)
 		)
 	)
 	(gr_text "CUSTOM PWR"
-		(at 192.15 124.5 90)
+		(at 187.37 128.55 0)
 		(layer "F.SilkS")
 		(uuid "6808a449-f077-4b4c-8fab-2b01d2fb0f86")
 		(effects
 			(font
-				(size 0.5 0.5)
-				(thickness 0.125)
+				(size 0.8 0.8)
+				(thickness 0.15)
 			)
 		)
 	)
