@@ -9821,13 +9821,13 @@
 		(at 278.13 173.99 0)
 		(unit 1)
 		(body_style 1)
-		(exclude_from_sim no)
+		(exclude_from_sim yes)
 		(in_bom no)
-		(on_board yes)
+		(on_board no)
 		(in_pos_files no)
 		(dnp no)
 		(uuid "00000000-0000-0000-0000-00005fe4a934")
-		(property "Reference" "Logo1"
+		(property "Reference" "#SYM1"
 			(at 278.13 167.005 0)
 			(hide yes)
 			(show_name no)
@@ -9849,7 +9849,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Symbol:OSHW-Symbol_6.7x6mm_SilkScreen"
+		(property "Footprint" ""
 			(at 278.13 173.99 0)
 			(hide yes)
 			(show_name no)
@@ -9885,7 +9885,7 @@
 		(instances
 			(project "BREAD_Slice"
 				(path "/bfc0aadc-38cf-466e-a642-68fdc3138c78"
-					(reference "Logo1")
+					(reference "#SYM1")
 					(unit 1)
 				)
 			)

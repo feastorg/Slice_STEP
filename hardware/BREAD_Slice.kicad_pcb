@@ -2398,7 +2398,7 @@
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
-			(uuid "e7e08b48-3d04-49da-8349-6de530a20c67")
+			(uuid "578288ec-aada-565c-b8a1-df1e63259fa9")
 			(effects
 				(font
 					(size 1 1)
@@ -2410,7 +2410,7 @@
 			(at 0.75 0 0)
 			(layer "F.Fab")
 			(hide yes)
-			(uuid "9bac9ad3-a7b9-47f0-87c7-d8630653df68")
+			(uuid "03d2a90a-1fac-5ceb-8260-fd6de8ba0c70")
 			(effects
 				(font
 					(size 1 1)
@@ -2423,7 +2423,7 @@
 			(unlocked yes)
 			(layer "F.Fab")
 			(hide yes)
-			(uuid "f1227b91-9438-42a4-8744-5ce7524a48f1")
+			(uuid "dfe050be-ba26-5d74-853c-48cb975d2688")
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2431,12 +2431,12 @@
 				)
 			)
 		)
-		(property "Description" ""
+		(property "Description" "Open Hardware logo, small"
 			(at 0 0 0)
 			(unlocked yes)
 			(layer "F.Fab")
 			(hide yes)
-			(uuid "4e958c1f-a868-4a46-a33c-e3f48d13261b")
+			(uuid "0e6ee312-6e88-55dc-bfbb-cba993d1f9cf")
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2444,8 +2444,19 @@
 				)
 			)
 		)
-		(path "/00000000-0000-0000-0000-00005fe4a934")
-		(attr exclude_from_pos_files exclude_from_bom)
+		(property "Sim.Enable" "0"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "c8e46af9-390d-5824-b1dd-a121e99396fb")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(attr board_only exclude_from_pos_files exclude_from_bom)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_poly
 			(pts
@@ -2531,7 +2542,7 @@
 			)
 			(fill yes)
 			(layer "F.SilkS")
-			(uuid "2891767f-251c-48c4-91c0-deb1b368f45c")
+			(uuid "346b6a90-84c1-5830-9cf6-ff8a72c915d9")
 		)
 		(embedded_fonts no)
 	)
