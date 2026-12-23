@@ -137,6 +137,8 @@ blocks at 10.0 mm (TE drawing 282834 rev D); none of these has a 3D model.
 
 - Built: not yet built. The silkscreen title reads
   `BREAD Slice / Stepper Motor / Driver Carrier / SLC_STEP / G3 r1 12-2026`.
+- Assembly: snap the JLC panel's rails off and sand the edge before soldering the
+  hand parts; a break-off tab sits partly in front of D1.
 - Tested: no bench records yet.
 - Known issues: the core v1 follow-up issue (open items from this
   round: part numbers, the carriers' RESET pins, the J5 +12V run width,
