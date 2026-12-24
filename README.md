@@ -251,7 +251,8 @@ by commas. Bits 3 to 0 of the mask, 0 to 15, are motors 1 to 4, so 15 is all fou
 | any other number | Stop |
 
 The sketch repeats the numbers back. A line that is malformed or lacks an argument
-answers `ERR` and changes nothing.
+answers `ERR` and changes nothing. When the sketch stops, and after a start, it prints
+`Please select only one mode` once: it waits for a `1`, `2` or `3`.
 
 Wait for each reply before the next command, otherwise bytes are lost: the
 receive buffer holds 63. When it has been full, the sketch stops all four motors
