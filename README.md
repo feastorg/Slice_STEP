@@ -136,8 +136,13 @@ at least 8.2 V on the motor supply:
   - All of it passes through the shunt on J5, rated 3 A, so 3 A is the limit
     in both modes.
 - **J6 has no fuse, surge clamp or reverse-polarity protection.** It feeds the
-  drivers and C10-C14 directly. Fuse the supply lead outside the board, 3 A at
+  drivers and C10-C14 directly. Fuse the supply's + lead at the supply, 3 A at
   most, and check the polarity: a reversed supply destroys them.
+- **If the custom supply shares its negative with the Loaf's supply or a laptop,
+  swapped wires at J6 short it through the bus ground,** with J5 in either
+  position. Only the fuse at the supply's + opens it. Connect J6 pin 2 (-)
+  first and remove it last, with the supply off: with it loose, the motor
+  current returns through the bus ground.
 - Logic: an AP63205 buck makes +5V from the bus +12V for the Nano, the
   drivers' logic and the LED.
 
