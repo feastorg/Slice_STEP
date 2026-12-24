@@ -14,18 +14,26 @@ jumper. The bus E-stop disables every driver's outputs in hardware.
 ## Connections
 
 The connectors sit on the right-hand edge, top to bottom; each position
-is marked on the silkscreen.
+is marked on the silkscreen. Fit every terminal block with its wire openings
+toward that edge, outwards. Pin 1 is the lowest pin of J2, J3, J4 and J6.
 
 | Ref | Label on the board | What it carries |
 | --- | --- | --- |
-| J2 | Analog In 1-4 | pins 1-4: A_IN1-A_IN4 to A0-A3, each through 1k with a 5 V zener to GND |
+| J2 | Analog In 1-4 | inputs 1-4, top to bottom, to A0-A3, each through 1k with a 5.1 V zener to GND. The marks number the inputs, not the pins: pins 1-4 are A_IN4, A_IN3, A_IN2, A_IN1 |
 | J3 | Motor 2 / Motor 1 (2B 2A 1A 1B ×2) | pins 1-4 motor 2 (2_1B, 2_1A, 2_2A, 2_2B), pins 5-8 motor 1 (1_1B, 1_1A, 1_2A, 1_2B) |
-| J4 | Motor 3 / Motor 4 (2B 2A 1A 1B ×2) | pins 1-4 motor 3 (3_2B, 3_2A, 3_1A, 3_1B), pins 5-8 motor 4 (4_2B, 4_2A, 4_1A, 4_1B) |
+| J4 | Motor 3 / Motor 4 (2B 2A 1A 1B ×2) | pins 1-4 motor 4 (4_1B, 4_1A, 4_2A, 4_2B), pins 5-8 motor 3 (3_1B, 3_1A, 3_2A, 3_2B) |
 | J5 | 12V / OUT / CUSTOM | motor supply select jumper: pin 3 +12V, pin 2 M_POWER (OUT), pin 1 CUSTOM |
 | J6 | CUSTOM PWR + / - | custom motor supply in: **pin 1 +**, pin 2 - (GND) |
 
 Fit one jumper on J5 only: pins 2-3 run the drivers from the bus +12V,
-pins 1-2 from J6. No position ties the custom supply to the bus.
+pins 1-2 from J6. No position ties the custom supply to the bus. The jumper
+is not on the parts list: a 2.54 mm shunt rated 3 A (Sullins QPC02SXGN-RC or
+equal).
+
+J2 takes 0-5 V signals only, **no 24 V sensors**: 24 V puts 0.36 W into a 0.25 W
+resistor (R11-R14), whose limit is reached at about 20.9 V. The zeners already
+leak near 5 V, so the top of the range reads a few tenths of a volt low. J2 has
+no ground and no +5V: take the sensors' return to J6 pin 2.
 
 ## Nano pin map
 
@@ -60,6 +68,10 @@ enabled and hold the motors, also during a reset. The BENCH jumper (JP13, silked
 LOAF) pulls the line up through 10k for bench use only; leave it open in
 a Loaf.
 
+A stop takes the holding torque away, so **a vertical axis drops**: give it a
+brake or a counterweight. The motor supply stays live. When the line goes high
+again, the hardware enables all four drivers at once.
+
 ## USB and an unpowered Loaf
 
 With the Loaf unpowered, do not plug USB into the Nano. Its 5 V reaches the +5V rail and, through
@@ -85,22 +97,44 @@ link or bridged with solder.
 
 The Nano does not drive these pins.
 
+A DRV8825 carrier (Pololu #2133) reads the same jumpers differently, and needs
+at least 8.2 V on the motor supply:
+
+| MS1 (M0) | MS2 (M1) | MS3 (M2) | DRV8825 step |
+| --- | --- | --- | --- |
+| open | open | open | full (default) |
+| closed | open | open | 1/2 |
+| open | closed | open | 1/4 |
+| closed | closed | open | 1/8 |
+| open | open | closed | 1/16 |
+| closed | closed | closed | 1/32 |
+
+## Before you connect a motor
+
+1. **Set the current limit first**, with no motor connected. On Pololu's A4988
+   carrier (#1182, 0.068 ohm sense resistors), VREF = 8 x I x 0.068: 0.54 V for
+   1 A per phase. Other carriers have other resistors, and a DRV8825 another
+   formula: check yours.
+2. **Never connect or disconnect a motor while the driver is powered.** That can
+   destroy the driver.
+
 ## Ratings
 
 - Motor supply (VMOT, the M_POWER net): 12 V from the bus (J5 pins 2-3)
-  or 8-35 V from J6 (J5 pins 1-2). 8-35 V is the A4988 carrier's motor
-  supply range (Pololu #1182); the custom input's bypass capacitor C10 is
-  rated 100 V.
+  or 8 V to 24 V nominal from J6 (J5 pins 1-2). 35 V is the A4988's absolute
+  maximum, not a working voltage.
+- **Never hot-plug J6.** Connect it first, then switch the supply on. A live
+  24 V lead rings with the capacitors and peaks at 29-35 V (calculated).
 - Current, total for all four drivers (IPC-2221, 1 oz outer copper):
-  - 12 V mode: the run from the bus pins to J5 pin 3 narrows to 1.3 mm,
-    which limits it to about 2.9 A for a 10 C rise (3.9 A for 20 C). The
+  - 12 V mode: the run from the bus pins to J5 pin 3 narrows to 1.4 mm,
+    which limits it to about 3.0 A for a 10 C rise (4.1 A for 20 C). The
     return flows through the GND-GNDPWR tie NT1, a 2.0 mm bridge (3.95 A
     for 10 C), and a 1.8 mm GNDPWR trunk to the bus ground pins (3.7 A for
     10 C).
   - Custom mode: the run from J6 pin 1 to J5 pin 1 is 1.5 mm, about 4.3 A
     for 20 C.
-  - All of it passes through the J5 jumper, so it is also capped by the
-    shunt fitted there.
+  - All of it passes through the shunt on J5, rated 3 A, so 3 A is the limit
+    in both modes.
 - **J6 has no fuse, surge clamp or reverse-polarity protection.** It feeds the
   drivers and C10-C14 directly. Fuse the supply lead outside the board, 4 A at
   most, and check the polarity: a reversed supply destroys them.
@@ -133,7 +167,8 @@ and at about 4.5 V with a DRV8825 (it needs 2.2 V). A carrier's own pull-up
 to VDD, as on Pololu's #1182, does no harm: its VDD is the same +5V.
 
 Each Pololu A4988 carrier (#1182) plugs into two 1x08 2.54 mm female
-headers, 8.5 mm tall (Sullins PPTC081LFBN-RC or equal). Above the board,
+headers, 8.5 mm tall and rated 3 A (Sullins PPTC081LFBN-RC or equal; eight in
+all, not on the parts list). Above the board,
 from Pololu's dimension drawing (md09b, 15 Dec 2015): 8.5 mm socket,
 2.5 mm header spacer, 1.57 mm carrier board, then its parts to 1.8 mm,
 for 14.4 mm in all.
@@ -149,7 +184,7 @@ for 14.4 mm in all.
   has at most 7.0 mm, tape included, above the chip.
 
 `slice.yaml` declares the carriers at 18.9 mm, and the TE 282834 terminal
-blocks at 10.0 mm (TE drawing 282834 rev D); none of these has a 3D model.
+blocks at 10.3 mm (TE drawing 282834 rev D: 10.0 ±0.3); none of these has a 3D model.
 
 ## Status
 
