@@ -194,13 +194,49 @@ blocks at 10.3 mm (TE drawing 282834 rev D: 10.0 ±0.3); none of these has a 3D 
   hand parts; a break-off tab sits partly in front of D1.
 - Tested: no bench records yet.
 - Known issues: the core v1 follow-up issue (open items from this
-  round: the J5 +12V run width, firmware E-stop and status LED).
+  round: the J5 +12V run width, firmware status LED).
 
 ## Use
 
 Firmware: [`firmware/STEP.ino`](firmware/STEP.ino), using AccelStepper,
-I2C address 20. It does not read the E-stop on D2 yet; the hardware gate
-above disables the drivers regardless. When it does, it reads D2 with no
-internal pull-up, as
-[Slice firmware](https://github.com/feastorg/bread-infra/blob/main/spec/slice/firmware.md#e-stop-input)
-requires of a G3 board.
+I2C address 20. Build it with `pio run` in `firmware/`; `make -C test/host` there
+runs its host tests, after `pio pkg install`.
+
+Watchdog: a 250 ms hardware watchdog resets the Nano if the loop hangs; a long `3`
+move does not set it off. The motors stop, and a reset loses the setup from `0` and
+the position count, which starts at 0 where the motors stand. After each start the
+sketch prints `STEP ready.` and what reset the Nano, for example `Reset: watchdog.`; optiboot hides
+that from the sketch, and it then usually says `unknown`. Recovery works with the
+"New Bootloader" (optiboot) and with no bootloader. With the old one (ATmegaBOOT) the
+Nano may keep resetting before it reaches the sketch, until its power is cycled: I
+read that in the bootloader's source and have not tested it.
+
+E-stop: the sketch reads D2 on every loop pass, also during a `3` move, with no
+internal pull-up, and an interrupt catches a stop shorter than a pass. While D2 is LOW nothing steps, and `1`, `2` and `3` answer
+`ERR: ESTOP`. The hardware disables the drivers by itself and enables them again on
+release, but nothing moves until D2 has been HIGH for 25 ms and a new command
+comes. A line begun before the release does not count: it answers
+`ERR: STALE, send it again`. The motors are free during a stop, so their positions are then unknown.
+
+It takes one command per line on serial, 115200 baud, as whole numbers separated
+by commas. Bits 3 to 0 of the mask, 0 to 15, are motors 1 to 4, so 15 is all four.
+
+| Command | Does |
+| --- | --- |
+| `0,<motor>,<max speed>,<acceleration>,<speed>` | Set motor 1 to 4 up, in steps/s and steps/s², both at least 1. The last number is the speed for `1`. |
+| `1,<mask>` | Run at the set speed, until another command |
+| `2,<mask>,<m1>,<m2>,<m3>,<m4>` | Move to these positions, in steps |
+| `3,<mask>,<m1>,<m2>,<m3>,<m4>` | Move forward to these positions, trying one step every 10 ms for the largest number of steps, so a slowly accelerating motor stops short. No command is read until it ends. |
+| any other number | Stop |
+
+The sketch repeats the numbers back. A line that is malformed or lacks an argument
+answers `ERR` and changes nothing.
+
+Wait for each reply before the next command, otherwise bytes are lost: the
+receive buffer holds 63. When it has been full, the sketch stops all four motors
+at once, also in a `3` move, prints
+`ERR: OVERRUN, motors stopped`, and drops everything it receives until the line has
+been idle for 100 ms. The lost bytes may have been a stop, and what is left can
+join up into a move that was never sent. The drivers stay enabled and hold their
+position: the Nano cannot switch them, only the E-stop can. A motor stopped at
+speed can slip, so its position is then unknown.

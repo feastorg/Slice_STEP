@@ -2,6 +2,9 @@
 #include <AccelStepper.h>
 #include <Wire.h>
 #include <SPI.h>
+#include <avr/wdt.h>
+#include <bread_slice_core.h>
+#include <bsc_parse.h>
 
 #define I2C_ADR 20 //Set this however you want
 
@@ -45,7 +48,7 @@ int inputSteps2 = 0;
 int inputSteps3 = 0;
 int inputSteps4 = 0;
 
-int motornum, mtrMaxSpeed, Accel, mtrSpeed;
+int runSpeeds[4];  // for DC mode, from command 0
 int pos1, pos2, pos3, pos4;
 
 int F1;
@@ -76,21 +79,47 @@ AccelStepper CH2(motorInterfaceType, stepPin2, dirPin2);
 AccelStepper CH3(motorInterfaceType, stepPin3, dirPin3);
 AccelStepper CH4(motorInterfaceType, stepPin4, dirPin4);
 
-String inputString = "";         // a String to hold incoming data
-boolean stringComplete = false;  // whether the string is complete
+// The buffered bus e-stop, LOW = stop. No internal pull-up: it would hold an
+// open line at run. The hardware disables the drivers in a stop; the sketch
+// stops stepping, so that nothing moves when they come back on release.
+bsc::EStop estop(2, bsc::EStop::NoPullUp);
+void onEstop(bsc::EStop::Event e); // the builder does not declare it: its type has ::
+
+const unsigned long RX_IDLE_MS = 100;
+char line[50];           // the serial line in hand
+byte lineLen = 0;        // stops at sizeof line, which marks a line too long
+bool rxOverrun = false;  // dropping input until the line is idle
+byte rxOld = 0;          // unread bytes from before the last e-stop release
+bool rxStale = false;    // the line in hand has a byte from before it
+
+// What reset the Nano, from the flags in MCUSR. optiboot clears them before the
+// sketch starts, so behind it this is usually "unknown".
+const __FlashStringHelper *resetCause(uint8_t flags) {
+  if (flags & _BV(WDRF)) return F("watchdog");
+  if (flags & _BV(PORF)) return F("power-on");
+  if (flags & _BV(BORF)) return F("brown-out");
+  if (flags & _BV(EXTRF)) return F("reset pin");
+  return F("unknown");
+}
 
 void setup() {
+
+  // The flag of a watchdog reset keeps the watchdog on, at 16 ms, whatever
+  // wdt_disable() does. Without a bootloader nothing else clears it.
+  const uint8_t resetFlags = MCUSR;
+  MCUSR = 0;
+  wdt_disable();
+  estop.begin();
 
   Wire.begin(I2C_ADR);            // join i2c bus with address #8
   Wire.onReceive(receiveEvent); // register event
   Wire.onRequest(requestEvent);   // register event
 
-  inputString.reserve(50);
-
   Serial.begin(115200);
 
   while (!Serial) delay(1); // wait for Serial on Leonardo/Zero, etc
-  delay(500);
+  bsc::bootWait(estop, 500, onEstop);
+  attachInterrupt(digitalPinToInterrupt(2), estopISR, FALLING);
 
   motorMask = 15; //all on by default (15 is the max.)
 
@@ -98,12 +127,26 @@ void setup() {
   config(2, 1000, 50, 200); //put some default parameters here
   config(3, 1000, 50, 200); //put some default parameters here
   config(4, 1000, 50, 200); //put some default parameters here
+
+  // on a line of its own even if a reset cut one short
+  Serial.println();
+  Serial.print(F("STEP ready. Reset: "));
+  Serial.print(resetCause(resetFlags));
+  Serial.println(F(". Motors stopped, positions 0"));
+  // the longest time between two wdt_reset() is 14.7 ms in simulation
+  wdt_enable(WDTO_250MS);
 }
 
 void loop() {
 
-  // rerun config constantly in case values change
-  config(motornum, mtrMaxSpeed, Accel, mtrSpeed);
+  wdt_reset();
+  pollEstop();
+  pollStale();
+  pollOverrun();
+  if (!rxOverrun) {
+    pollSerial();
+  }
+
   //getFeedback();
 
   // check to make sure no mode overlap-- stop if yes
@@ -126,41 +169,44 @@ void loop() {
       break;
   }
 
-  if (stringComplete) {
-    // clear the string:
-    inputString = "";
-    stringComplete = false;
-  }
-
 }
 
+// The run speed is for DC mode only: AccelStepper keeps one speed, which a
+// position move sets on every step. Setting it here in the other modes would
+// run a motor past the position it stopped at.
 void config(int channel, int maxspeed, int acc, int setspeed){
-  
+
+  if(channel >= 1 && channel <= 4){
+    runSpeeds[channel - 1] = setspeed;
+  }
   switch(channel){
     case 1:
       CH1.setMaxSpeed(maxspeed); //1000
       CH1.setAcceleration(acc); //50
-      CH1.setSpeed(setspeed); //100
       break;
 
     case 2:
       CH2.setMaxSpeed(maxspeed); //1000
       CH2.setAcceleration(acc); //50
-      CH2.setSpeed(setspeed); //100
       break;
 
     case 3:
       CH3.setMaxSpeed(maxspeed); //1000
       CH3.setAcceleration(acc); //50
-      CH3.setSpeed(setspeed); //100
       break;
 
     case 4:
       CH4.setMaxSpeed(maxspeed); //1000
       CH4.setAcceleration(acc); //50
-      CH4.setSpeed(setspeed); //100
       break;
   }
+}
+
+void applyRunSpeeds(){
+  CH1.setSpeed(runSpeeds[0]);
+  CH2.setSpeed(runSpeeds[1]);
+  CH3.setSpeed(runSpeeds[2]);
+  CH4.setSpeed(runSpeeds[3]);
 }
 
 void DCMode(byte mask){
@@ -225,6 +271,13 @@ void StepMode(byte useMask, int steps1, int steps2, int steps3, int steps4){
   
   //loop through max steps, only step when activated or below required steps
   for(int i=0; i<maxSteps; i++){
+    //this loop can take minutes, and no command is read in it
+    wdt_reset();
+    pollEstop();
+    pollOverrun();
+    if(estop.asserted() || rxOverrun){
+      return;
+    }
     if(bitRead(useMask, 3) && (i<steps1)){
       CH1.run();
     }
@@ -293,7 +346,6 @@ void receiveEvent(int howMany) {
     }
     ByteCount++;
   }
-  stringComplete = true;
 
 }
 
@@ -326,70 +378,223 @@ void requestEvent() {
   }
 }
 
-void serialEvent() {
-  while (Serial.available()) {
-    // get the new byte:
-    char inChar = (char)Serial.read();
-    // add it to the inputString:
-    inputString += inChar;
-    // if the incoming character is a newline, set a flag so the main loop can
-    // do something about it:
-    if (inChar == '\n') {
-      stringComplete = true;
+// Stops all four motors at once and drops their targets. The drivers stay
+// enabled and hold position: only the e-stop line switches ~ENABLE.
+void stopMotors() {
+  mode = 0;
+  CH1.setCurrentPosition(CH1.currentPosition()); //also sets the speed to 0
+  CH2.setCurrentPosition(CH2.currentPosition());
+  CH3.setCurrentPosition(CH3.currentPosition());
+  CH4.setCurrentPosition(CH4.currentPosition());
+  inputSteps1 = 0;
+  inputSteps2 = 0;
+  inputSteps3 = 0;
+  inputSteps4 = 0;
+}
 
+// Nothing moves again on release until a new mode command.
+void onEstop(bsc::EStop::Event e) {
+  if (e == bsc::EStop::Pressed) {
+    stopMotors();
+    Serial.println(F("ERR: ESTOP, motors stopped"));
+  }
+}
 
-      int result = sscanf(inputString.c_str(), "%d,%d,%d,%d,%d,%d", &Command, &arg1, &arg2, &arg3, &arg4, &arg5);
+// A stop can be shorter than a loop pass. The hardware disables the drivers for
+// as long as it lasts, so the motors lose steps: it counts as any other stop.
+volatile bool stopEdge = false;
+void estopISR() {
+  stopEdge = true;
+}
 
-      Serial.print(Command);
-      Serial.print(", ");
-      Serial.print(arg1);
-      Serial.print(", ");
-      Serial.print(arg2);
-      Serial.print(", ");
-      Serial.print(arg3);
-      Serial.print(", ");
-      Serial.print(arg4);
-      Serial.print(", ");
-      Serial.println(arg5);
+void pollEstop() {
+  noInterrupts();
+  bool edge = stopEdge;
+  stopEdge = false;
+  interrupts();
+  onEstop(estop.update(edge || digitalRead(2) == LOW, millis()));
+}
 
-      switch(Command){
+// A line begun before an e-stop, or while it lasted, must not run after it:
+// only a new command may move a motor.
+void pollStale() {
+  static uint8_t stops = 0;
+  if (estop.asserted() || estop.count() == stops) {
+    return;
+  }
+  stops = estop.count();
+  rxOld = Serial.available();
+  rxStale = lineLen > 0;
+}
 
-        //disperse gathered variables according to command issued
-        case 0: //set-up command
-          motornum = arg1;
-          mtrMaxSpeed = arg2;
-          Accel = arg3;
-          mtrSpeed = arg4;
-          break;
-          
-        case 1: //DC Mode command
-          mode = Command;
-          motorMask = arg1;
-          break;
-
-        case 2: //Servo Mode command
-          mode = Command;
-          motorMask = arg1;
-          pos1 = arg2;
-          pos2 = arg3;
-          pos3 = arg4;
-          pos4 = arg5;
-          break;
-
-        case 3: //Single step command
-          mode = Command;
-          motorMask = arg1;
-          inputSteps1 = arg2;
-          inputSteps2 = arg3;
-          inputSteps3 = arg4;
-          inputSteps4 = arg5;
-          break;
-
-        default:
-          mode = Command;
-          Serial.println("oopsie poopsie, that's not a command, silly");
-          
-      }
+// A full receive buffer may have lost bytes, and what is left can join up into
+// a command that was never sent, such as a longer move. So nothing from before
+// the line has been idle for RX_IDLE_MS is used. The lost bytes may have been
+// a stop, so the motors stop until a new mode command. The core gives no sign
+// of a loss, but the buffer stays full until it is read, so this runs every
+// pass, and in StepMode's loop.
+void pollOverrun() {
+  static unsigned long lastRx = 0;
+  if (!rxOverrun) {
+    if (Serial.available() < SERIAL_RX_BUFFER_SIZE - 1) {
+      return;
     }
+    rxOverrun = true;
+    lineLen = 0;
+    rxOld = 0;
+    rxStale = false;
+    stopMotors();
+    Serial.println(F("ERR: OVERRUN, motors stopped"));
+    lastRx = millis();
+  }
+  while (Serial.available()) {
+    Serial.read();
+    lastRx = millis();
+  }
+  if (millis() - lastRx >= RX_IDLE_MS) {
+    rxOverrun = false;
+  }
+}
+
+// At most one line per loop pass.
+void pollSerial() {
+  while (Serial.available()) {
+    char inChar = (char)Serial.read();
+    if (rxOld) {
+      rxOld--;
+      rxStale = true;
+    }
+    if (inChar == '\r') {
+      continue;
+    }
+    if (inChar == '\0') {
+      lineLen = sizeof line; //it would end the line early
+    }
+    if (inChar != '\n') {
+      if (lineLen < sizeof line) {
+        line[lineLen++] = inChar;
+      }
+      continue;
+    }
+    bool fits = lineLen < sizeof line;
+    if (fits) {
+      line[lineLen] = '\0';
+    }
+    bool stale = rxStale && lineLen;
+    lineLen = 0;
+    rxStale = false;
+    if (stale) {
+      Serial.println(F("ERR: STALE, send it again"));
+    }
+    else if (!fits) {
+      Serial.println(F("ERR: line too long"));
+    }
+    else if (line[0]) {
+      handleLine();
+    }
+    return;
+  }
+}
+
+// "<command>,<arg1>,...", up to five arguments, whole numbers. A command needs
+// all the arguments it uses; the rest may be left out. Anything else is
+// refused and changes nothing.
+void handleLine() {
+  long v[6];
+  byte n = 0;
+  bool ok = true;
+  char *rest = line;
+  while (rest && ok) {
+    char *field = rest;
+    rest = strchr(field, ',');
+    if (rest) {
+      *rest++ = '\0';
+    }
+    while (*field == ' ') {
+      field++;
+    }
+    ok = n < 6 && bsc::parseLong(field, -32768, 32767, &v[n]);
+    n++;
+  }
+  const byte needs[4] = {5, 2, 6, 6}; //fields used by commands 0 to 3
+  ok = ok && (v[0] < 0 || v[0] > 3 || n >= needs[v[0]]);
+  if (ok && v[0] == 0) {
+    //a max speed of 0 would stall a move until the next command 0
+    ok = v[1] >= 1 && v[1] <= 4 && v[2] >= 1 && v[3] >= 1;
+  }
+  else if (ok && v[0] >= 1 && v[0] <= 3) {
+    ok = v[1] >= 0 && v[1] <= 15;
+  }
+  if (!ok) {
+    Serial.println(F("ERR: want whole numbers: 0,motor 1-4,max speed,accel,speed | 1,mask 0-15 | 2 or 3,mask,m1,m2,m3,m4"));
+    return;
+  }
+
+  if (estop.asserted() && v[0] >= 1 && v[0] <= 3) {
+    Serial.println(F("ERR: ESTOP"));
+    return;
+  }
+
+  int *const args[6] = {&Command, &arg1, &arg2, &arg3, &arg4, &arg5};
+  for (byte i = 0; i < n; i++) {
+    *args[i] = v[i];
+  }
+
+  Serial.print(Command);
+  Serial.print(", ");
+  Serial.print(arg1);
+  Serial.print(", ");
+  Serial.print(arg2);
+  Serial.print(", ");
+  Serial.print(arg3);
+  Serial.print(", ");
+  Serial.print(arg4);
+  Serial.print(", ");
+  Serial.println(arg5);
+
+  switch(Command){
+
+    //disperse gathered variables according to command issued
+    case 0: //set-up command
+      config(arg1, arg2, arg3, arg4);
+      if(mode == 1){
+        applyRunSpeeds();
+      }
+      break;
+
+    case 1: //DC Mode command
+      mode = Command;
+      motorMask = arg1;
+      applyRunSpeeds();
+      break;
+
+    case 2: //Servo Mode command
+      if(mode == 1){
+        stopMotors(); //so that the move starts from standstill
+      }
+      mode = Command;
+      motorMask = arg1;
+      pos1 = arg2;
+      pos2 = arg3;
+      pos3 = arg4;
+      pos4 = arg5;
+      break;
+
+    case 3: //Single step command
+      if(mode == 1){
+        stopMotors();
+      }
+      mode = Command;
+      motorMask = arg1;
+      inputSteps1 = arg2;
+      inputSteps2 = arg3;
+      inputSteps3 = arg4;
+      inputSteps4 = arg5;
+      break;
+
+    default:
+      stopMotors();
+      Serial.println("oopsie poopsie, that's not a command, silly");
+
   }
 }
