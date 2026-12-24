@@ -268,7 +268,10 @@ A line that stops for 5 s before its end is dropped then, also during a `3` move
 answer `ERR: line cut, send it again`. What comes after that is taken for the rest of the line:
 only an `OFF` counts up to the next line end, and anything else gets the same answer. Of
 `0,1,15,50,200` the rest could be `1,15,50,200`. So send an empty line first, or send the
-command again. An `OFF` that waits without its line end counts after the 5 s.
+command again. A number meant as a stop is refused there too, and the motors keep running: send
+`OFF`. An `OFF` that waits without its line end counts after the 5 s.
+
+End each line with LF or CR LF. With CR alone nothing runs, and an `OFF` takes 5 s.
 
 The sketch repeats the numbers back. A line that is malformed or has too few or too many
 numbers answers `ERR` and changes nothing. When the sketch stops, and after a start, it prints
