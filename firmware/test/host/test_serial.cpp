@@ -84,6 +84,8 @@ int main()
     CHECK(hostWdtResets == 3);
     CHECK(hostMode[2] == INPUT);
     CHECK(printed("ERR: ESTOP, motors stopped\r\n"));
+    const size_t idleAt = Serial.out.find("Please select only one mode\r\n"); // once
+    CHECK(idleAt != std::string::npos && Serial.out.find("Please", idleAt + 1) == std::string::npos);
     for (const char *move : {"1,15", "2,15,50,50,50,50", "3,15,5,5,5,5"})
         CHECK(send(move).substr(0, 12) == "ERR: ESTOP\r\n");
     CHECK(send("0,1,900,50,200").substr(0, 23) == "0, 1, 900, 50, 200, 0\r\n"); // moves nothing
@@ -324,6 +326,7 @@ int main()
         {"", "9\n", "9, ", 0}, {"-", "1\n", "-1, ", 0}, {" 4", ",7\n", "4, 7", 0},
         {"9", ",1,15 x\n", "ERR: STALE", 1}, {"9 ", "1,15\n", "ERR: STALE", 1},
         {"1,", "0\n", "ERR: STALE", 1}, {"0", ",1,1000,50,0\n", "ERR: STALE", 1},
+        {"2", ",15,5,5,5,5\n", "ERR: STALE", 1}, {"3", ",15,5,5,5,5\n", "ERR: STALE", 1},
         {"9,                                                 ", "\n", "ERR: STALE", 1}};
     for (const auto &l : stops)
     {
