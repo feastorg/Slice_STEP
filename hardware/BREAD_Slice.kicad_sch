@@ -11480,7 +11480,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Module:Pololu_Breakout-16_15.2x20.3mm"
+		(property "Footprint" "KMLib_Boards_Modules:Pololu_Breakout-16_15.2x20.3mm_Socket_D1.02mm"
 			(at 116.205 60.96 0)
 			(hide yes)
 			(show_name no)
@@ -11626,7 +11626,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Module:Pololu_Breakout-16_15.2x20.3mm"
+		(property "Footprint" "KMLib_Boards_Modules:Pololu_Breakout-16_15.2x20.3mm_Socket_D1.02mm"
 			(at 161.925 60.96 0)
 			(hide yes)
 			(show_name no)
@@ -11772,7 +11772,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Module:Pololu_Breakout-16_15.2x20.3mm"
+		(property "Footprint" "KMLib_Boards_Modules:Pololu_Breakout-16_15.2x20.3mm_Socket_D1.02mm"
 			(at 206.375 60.96 0)
 			(hide yes)
 			(show_name no)
@@ -11918,7 +11918,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Module:Pololu_Breakout-16_15.2x20.3mm"
+		(property "Footprint" "KMLib_Boards_Modules:Pololu_Breakout-16_15.2x20.3mm_Socket_D1.02mm"
 			(at 253.365 60.96 0)
 			(hide yes)
 			(show_name no)

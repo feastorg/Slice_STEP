@@ -192,7 +192,8 @@ to VDD, as on Pololu's #1182, does no harm: its VDD is the same +5V.
 
 Each Pololu A4988 carrier (#1182) plugs into two 1x08 2.54 mm female
 headers, 8.5 mm tall and rated 3 A (Sullins PPTC081LFBN-RC or equal; eight in
-all, not on the parts list). Match the VM and DIR marks in each socket to the
+all, not on the parts list). Their holes are 1.02 mm, as Sullins asks: the contact's tail is 0.85 mm across
+its corners. Match the VM and DIR marks in each socket to the
 carrier's VMOT and DIR pins: a carrier turned by 180° also fits, and then gets the
 motor supply on its DIR pin. A fitted carrier covers the marks, so check before
 you press it in. Above the board,
