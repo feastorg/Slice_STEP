@@ -33,14 +33,20 @@ inline void (*hostIsr)() = nullptr;
 inline void (*hostOnAnalogRead)(uint8_t pin) = nullptr;
 
 inline unsigned long millis() { const unsigned long t = hostMs; hostMs += hostMsStep; return t; }
-inline unsigned long micros() { static unsigned long t; return t += 100; }
+inline unsigned long micros() { return hostMs * 1000; }
 inline void delay(unsigned long ms) { hostMs += ms; }
 inline void delayMicroseconds(unsigned) {}
 inline void noInterrupts() {}
 inline void interrupts() {}
 inline void pinMode(uint8_t pin, uint8_t mode) { hostMode[pin] = mode; }
 inline int digitalRead(uint8_t pin) { return hostLevel[pin]; }
-inline void digitalWrite(uint8_t pin, uint8_t v) { hostLevel[pin] = v; }
+inline long hostSteps[22]; // rising edges, counted from LOW
+inline void digitalWrite(uint8_t pin, uint8_t v)
+{
+    if (v && !hostLevel[pin])
+        hostSteps[pin]++;
+    hostLevel[pin] = v;
+}
 inline void analogWrite(uint8_t pin, int v) { hostPwm[pin] = v; }
 #define digitalPinToInterrupt(pin) (pin)
 inline void attachInterrupt(uint8_t, void (*isr)(), int) { hostIsr = isr; }

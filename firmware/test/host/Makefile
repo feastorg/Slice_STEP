@@ -1,12 +1,13 @@
 # Host tests: the firmware built with the host compiler against the real
 # bread-slice-core, with the Arduino core stubbed (stubs/). The core comes from
 # PlatformIO's libdeps, so run `pio pkg install -e nano` in firmware/ first, or
-# point CORE at a checkout's src/.
+# point CORE at a checkout's src/. AccelStepper is the real one too.
 CORE     ?= ../../.pio/libdeps/nano/bread-slice-core/src
+ACCEL    ?= ../../.pio/libdeps/nano/AccelStepper/src
 OUT      ?= build
 CXX      ?= c++
 CXXFLAGS := -std=c++17 -O1 -g -Wall -DARDUINO=100 -DBSC_HOST_TEST
-INCLUDES := -Istubs -I. -I../../include -I$(CORE)
+INCLUDES := -Istubs -I. -I../../include -I$(CORE) -I$(ACCEL)
 TESTS    := $(basename $(wildcard test_*.cpp))
 
 .PHONY: test clean FORCE
@@ -17,7 +18,7 @@ test: $(addprefix $(OUT)/,$(TESTS))
 $(OUT)/%: %.cpp FORCE
 	@test -f $(CORE)/bread_slice_core.h || { echo "bread-slice-core not found at $(CORE)" >&2; exit 1; }
 	@mkdir -p $(OUT)
-	$(CXX) $(CXXFLAGS) $(INCLUDES) $< $(wildcard $(CORE)/*.cpp) -o $@
+	$(CXX) $(CXXFLAGS) $(INCLUDES) $< $(wildcard $(CORE)/*.cpp) $(ACCEL)/AccelStepper.cpp -o $@
 
 clean:
 	rm -rf $(OUT)

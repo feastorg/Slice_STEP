@@ -159,10 +159,10 @@ by commas. Bits 3 to 0 of the mask are motors 1 to 4, so 15 is all four.
 
 | Command | Does |
 | --- | --- |
-| `0,<motor>,<max speed>,<acceleration>,<speed>` | Set one motor up, in steps/s and steps/s² |
-| `1,<mask>` | Run at the set speed |
+| `0,<motor>,<max speed>,<acceleration>,<speed>` | Set one motor up, in steps/s and steps/s². The last number is the speed for `1`. |
+| `1,<mask>` | Run at the set speed, until another command |
 | `2,<mask>,<m1>,<m2>,<m3>,<m4>` | Move to these positions, in steps |
-| `3,<mask>,<m1>,<m2>,<m3>,<m4>` | Move once; no command is read until it ends |
+| `3,<mask>,<m1>,<m2>,<m3>,<m4>` | Move forward to these positions, trying one step every 10 ms for the largest number of steps, so a slowly accelerating motor stops short. No command is read until it ends. |
 | any other number | Stop |
 
 The sketch repeats the numbers back. A line that is malformed or lacks an argument

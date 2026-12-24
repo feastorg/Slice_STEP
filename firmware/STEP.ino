@@ -46,7 +46,7 @@ int inputSteps2 = 0;
 int inputSteps3 = 0;
 int inputSteps4 = 0;
 
-int motornum, mtrMaxSpeed, Accel, mtrSpeed;
+int runSpeeds[4];  // for DC mode, from command 0
 int pos1, pos2, pos3, pos4;
 
 int F1;
@@ -108,8 +108,6 @@ void loop() {
     pollSerial();
   }
 
-  // rerun config constantly in case values change
-  config(motornum, mtrMaxSpeed, Accel, mtrSpeed);
   //getFeedback();
 
   // check to make sure no mode overlap-- stop if yes
@@ -134,33 +132,42 @@ void loop() {
 
 }
 
+// The run speed is for DC mode only: AccelStepper keeps one speed, which a
+// position move sets on every step. Setting it here in the other modes would
+// run a motor past the position it stopped at.
 void config(int channel, int maxspeed, int acc, int setspeed){
-  
+
+  if(channel >= 1 && channel <= 4){
+    runSpeeds[channel - 1] = setspeed;
+  }
   switch(channel){
     case 1:
       CH1.setMaxSpeed(maxspeed); //1000
       CH1.setAcceleration(acc); //50
-      CH1.setSpeed(setspeed); //100
       break;
 
     case 2:
       CH2.setMaxSpeed(maxspeed); //1000
       CH2.setAcceleration(acc); //50
-      CH2.setSpeed(setspeed); //100
       break;
 
     case 3:
       CH3.setMaxSpeed(maxspeed); //1000
       CH3.setAcceleration(acc); //50
-      CH3.setSpeed(setspeed); //100
       break;
 
     case 4:
       CH4.setMaxSpeed(maxspeed); //1000
       CH4.setAcceleration(acc); //50
-      CH4.setSpeed(setspeed); //100
       break;
   }
+}
+
+void applyRunSpeeds(){
+  CH1.setSpeed(runSpeeds[0]);
+  CH2.setSpeed(runSpeeds[1]);
+  CH3.setSpeed(runSpeeds[2]);
+  CH4.setSpeed(runSpeeds[3]);
 }
 
 void DCMode(byte mask){
@@ -445,18 +452,22 @@ void handleLine() {
 
     //disperse gathered variables according to command issued
     case 0: //set-up command
-      motornum = arg1;
-      mtrMaxSpeed = arg2;
-      Accel = arg3;
-      mtrSpeed = arg4;
+      config(arg1, arg2, arg3, arg4);
+      if(mode == 1){
+        applyRunSpeeds();
+      }
       break;
 
     case 1: //DC Mode command
       mode = Command;
       motorMask = arg1;
+      applyRunSpeeds();
       break;
 
     case 2: //Servo Mode command
+      if(mode == 1){
+        stopMotors(); //so that the move starts from standstill
+      }
       mode = Command;
       motorMask = arg1;
       pos1 = arg2;
@@ -466,6 +477,9 @@ void handleLine() {
       break;
 
     case 3: //Single step command
+      if(mode == 1){
+        stopMotors();
+      }
       mode = Command;
       motorMask = arg1;
       inputSteps1 = arg2;
@@ -475,7 +489,7 @@ void handleLine() {
       break;
 
     default:
-      mode = 0; //none, so the motors stop
+      stopMotors();
       Serial.println("oopsie poopsie, that's not a command, silly");
 
   }
