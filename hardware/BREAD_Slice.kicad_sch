@@ -8443,7 +8443,7 @@
 		)
 		(uuid "86dc7a78-7d51-4111-9eea-8a8f7977eb16")
 	)
-	(label "ST_1"
+	(label "DR_1"
 		(at 27.94 106.68 180)
 		(effects
 			(font
@@ -8713,7 +8713,7 @@
 		)
 		(uuid "c106154f-d948-43e5-abfa-e1b96055d91b")
 	)
-	(label "DR_1"
+	(label "ST_1"
 		(at 27.94 88.9 180)
 		(effects
 			(font
@@ -21898,7 +21898,7 @@
 		)
 		(uuid "980fe17e-20a3-4ac9-84bd-d7fc904714d6")
 	)
-	(text "E_STOP (J1.6): high = run; low or unwired = every driver disabled (R2 100k).\nJP13 BENCH: close only off-Loaf (pulls the line up through R3). OPEN IN LOAF.\nD2 reads ESTOP_BUF through R4; firmware cannot drive the bus line.\nQ1 pulls the shared A4988 ~ENABLE low (outputs on) only while ESTOP_BUF is high.\nR6 pulls ~ENABLE high (outputs off); R5 holds Q1 off while U2 is unpowered.\nEach Pololu #1182 carrier pulls ~ENABLE down through 100k (25k for four), so R6 is 2.2k:\nwith Q1 off, ~ENABLE sits at 4.6 V, above the A4988 VIH of 0.7 x VDD = 3.5 V (10k gave 3.57 V).\nR7-R10 hold STEP low while the Nano is in reset."
+	(text "E_STOP (J1.6): high = run; low or unwired = every driver disabled (R2 100k).\nJP13 BENCH: close only off-Loaf (pulls the line up through R3). OPEN IN LOAF.\nD2 reads ESTOP_BUF through R4; firmware cannot drive the bus line.\nQ1 pulls the shared A4988 ~ENABLE low (outputs on) only while ESTOP_BUF is high.\nR6 pulls ~ENABLE high (outputs off); R5 holds Q1 off while U2 is unpowered.\nEach Pololu #1182 carrier pulls ~ENABLE down through 100k (25k for four), so R6 is 2.2k:\nwith Q1 off, ~ENABLE sits at 4.6 V, above the A4988 VIH of 0.7 x VDD = 3.5 V (10k gave 3.57 V).\nR7-R10 hold STEP low while the Nano is in reset. No STEP is on D13:\nthe boot loader flashes it at every reset."
 		(exclude_from_sim no)
 		(at 299.72 195.58 0)
 		(effects
