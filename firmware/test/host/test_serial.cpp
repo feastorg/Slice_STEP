@@ -16,7 +16,7 @@ void pollStale();
 void pollEstop();
 void estopISR();
 void pollSerial();
-void handleLine();
+void handleLine(bool);
 void stopMotors();
 #include "../../STEP.ino"
 
@@ -317,6 +317,31 @@ int main()
     run(1);
     Serial.in += "5\n";
     CHECK(!moving());
+
+    // Of the lines begun before a stop, a stop still counts, and one that is
+    // malformed does not. It starts nothing.
+    struct { const char *before, *after, *reply; int mode; } stops[] = {
+        {"", "9\n", "9, ", 0}, {"-", "1\n", "-1, ", 0}, {" 4", ",7\n", "4, 7", 0},
+        {"9", ",1,15 x\n", "ERR: STALE", 1}, {"9 ", "1,15\n", "ERR: STALE", 1},
+        {"1,", "0\n", "ERR: STALE", 1}, {"0", ",1,1000,50,0\n", "ERR: STALE", 1},
+        {"9,                                                 ", "\n", "ERR: STALE", 1}};
+    for (const auto &l : stops)
+    {
+        send("1,15");
+        Serial.in = l.before;
+        run(1);
+        hostLevel[2] = LOW;
+        run(50);
+        hostLevel[2] = HIGH;
+        run(100);
+        mode = 1; // as if something newer ran, to see what the line does
+        motorMask = 0;
+        Serial.out.clear();
+        Serial.in = l.after;
+        run(1);
+        CHECK(printed(l.reply) && mode == l.mode && !moving());
+        CHECK(l.mode || !printed("ERR"));
+    }
 
     // A stop that ends while bytes are still being dropped does not make the
     // first line after them an old one.

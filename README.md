@@ -223,7 +223,8 @@ internal pull-up, and an interrupt catches a stop shorter than a pass. While D2 
 `ERR: ESTOP`. The hardware disables the drivers by itself and enables them again on
 release, but nothing moves until D2 has been HIGH for 25 ms and a new command
 comes. A line begun before the release does not count: it answers
-`ERR: STALE, send it again`. The motors are free during a stop, so their positions are then unknown.
+`ERR: STALE, send it again`. Only a stop (any other number, below) always counts,
+however old it is. The motors are free during a stop, so their positions are then unknown.
 
 It takes one command per line on serial, 115200 baud, as whole numbers separated
 by commas. Bits 3 to 0 of the mask, 0 to 15, are motors 1 to 4, so 15 is all four.

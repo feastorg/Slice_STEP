@@ -483,14 +483,11 @@ void pollSerial() {
     bool stale = rxStale && lineLen;
     lineLen = 0;
     rxStale = false;
-    if (stale) {
-      Serial.println(F("ERR: STALE, send it again"));
-    }
-    else if (!fits) {
-      Serial.println(F("ERR: line too long"));
+    if (!fits) {
+      Serial.println(stale ? F("ERR: STALE, send it again") : F("ERR: line too long"));
     }
     else if (line[0]) {
-      handleLine();
+      handleLine(stale);
     }
     return;
   }
@@ -498,8 +495,8 @@ void pollSerial() {
 
 // "<command>,<arg1>,...", up to five arguments, whole numbers. A command needs
 // all the arguments it uses; the rest may be left out. Anything else is
-// refused and changes nothing.
-void handleLine() {
+// refused and changes nothing. Of the stale lines only a stop counts.
+void handleLine(bool stale) {
   long v[6];
   byte n = 0;
   bool ok = true;
@@ -524,6 +521,10 @@ void handleLine() {
   }
   else if (ok && v[0] >= 1 && v[0] <= 3) {
     ok = v[1] >= 0 && v[1] <= 15;
+  }
+  if (stale && (!ok || (v[0] >= 0 && v[0] <= 3))) {
+    Serial.println(F("ERR: STALE, send it again"));
+    return;
   }
   if (!ok) {
     Serial.println(F("ERR: want whole numbers: 0,motor 1-4,max speed,accel,speed | 1,mask 0-15 | 2 or 3,mask,m1,m2,m3,m4"));
