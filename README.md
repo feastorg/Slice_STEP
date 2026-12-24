@@ -30,6 +30,10 @@ pins 1-2 from J6. No position ties the custom supply to the bus. The jumper
 is not on the parts list: a 2.54 mm shunt rated 3 A (Sullins QPC02SXGN-RC or
 equal).
 
+**Set J5 with the Loaf and J6's supply off.** At 12V the drivers can take 3 A from the Loaf, half of the
+6 A it supplies in all: add up the stack first, as the
+[Loaf's README](https://github.com/feastorg/Loaf_x004#power) shows. In a full stack, use J6.
+
 J2 takes 0-5 V signals only, **no 24 V sensors**: 24 V puts 0.36 W into a 0.25 W
 resistor (R11-R14), whose limit is reached at about 20.9 V. The zeners already
 leak near 5 V, so the top of the range reads a few tenths of a volt low. J2 has
@@ -70,7 +74,8 @@ a Loaf.
 
 A stop takes the holding torque away, so **a vertical axis drops**: give it a
 brake or a counterweight. The motor supply stays live. When the line goes high
-again, the hardware enables all four drivers at once.
+again, the hardware enables all four drivers at once. The same happens at switch-on:
+the motors take holding current as soon as the line is high, before any command.
 
 ## USB and an unpowered Loaf
 
