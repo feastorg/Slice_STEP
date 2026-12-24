@@ -136,7 +136,7 @@ at least 8.2 V on the motor supply:
   - All of it passes through the shunt on J5, rated 3 A, so 3 A is the limit
     in both modes.
 - **J6 has no fuse, surge clamp or reverse-polarity protection.** It feeds the
-  drivers and C10-C14 directly. Fuse the supply lead outside the board, 4 A at
+  drivers and C10-C14 directly. Fuse the supply lead outside the board, 3 A at
   most, and check the polarity: a reversed supply destroys them.
 - Logic: an AP63205 buck makes +5V from the bus +12V for the Nano, the
   drivers' logic and the LED.
