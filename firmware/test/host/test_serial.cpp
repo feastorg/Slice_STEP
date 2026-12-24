@@ -1,7 +1,9 @@
 // The serial commands: what is refused, and a full receive buffer, which stops
 // the motors, the e-stop on D2, and the watchdog.
+#include <vector> // before the macros of Arduino.h
 #include <Arduino.h>
 #include "check.h"
+#include "late_byte.h"
 
 // The Arduino builder declares a sketch's functions; these are used before
 // they are defined.
@@ -16,6 +18,11 @@ void pollStale();
 void pollEstop();
 void estopISR();
 void pollSerial();
+int waiting();
+char readRx();
+bool cut(int, bool);
+bool dropCut();
+bool offInMove();
 void handleLine(bool);
 void stopMotors();
 #include "../../STEP.ino"
@@ -175,7 +182,7 @@ int main()
     pollSerial();
     CHECK(CH1.speed() == 0 && CH1.distanceToGo() == 0);
     send("9");
-    // A stop ends the move of each motor.
+    // A stop ends the move of each motor, by a number and by OFF.
     send("2,15,900,-900,900,-900");
     CHECK(moving());
     send("9");
@@ -254,6 +261,265 @@ int main()
     run(200);
     CHECK(CH1.currentPosition() == 0);
 
+    // An OFF stops the motors in both modes, whatever is before it in its line, a cut
+    // one or too much, and a zero byte does not hide it. With more text behind it, it does
+    // nothing. "1,1" and a "5" would have been a command.
+    struct { std::string off; bool off_; } ends[] = {
+        {"OFF", true}, {" off \r", true}, {std::string("OFF\0", 4), true}, {"OFF 1", false}, {"OFFF", false}, {"O FF", false}, {"OF", false}, {"OFF,1", false}};
+    for (const char *move : {"1,15", "2,15,30000,30000,-30000,30000"})
+        for (const std::string &cut : {std::string(), std::string("1,1"), std::string("2,15,9,9,9,9"), std::string("O"), std::string("OF"), std::string("OFF "),
+                                       std::string("9\0", 2), std::string(49, 'x'), std::string(60, '7')})
+            for (const auto &e : ends)
+            {
+                if (cut == "O" && e.off == "OF")
+                    continue;
+                send(move);
+                Serial.in = cut;
+                run(1);
+                const std::string reply = send(e.off);
+                CHECK((reply.substr(0, 9) == "OK: off\r\n") == e.off_ && (reply.substr(0, 4) == "ERR:") == !e.off_);
+                CHECK(moving() == !e.off_ && mode == (e.off_ ? 0 : move[0] - '0'));
+                CHECK(send("1,15").substr(0, 5) == "1, 15" && moving()); // the next line is a new one
+            }
+    send("OFF");
+    // It ends a 3 move at once, and drops the lines before it. Other lines wait for the
+    // end of the move, as they come, and a full buffer still stops it.
+    static std::string late; // what comes in the move, half of it later
+    static int delays;
+    const auto step3 = [&](const std::string &in) {
+        run(200);
+        CH1.setCurrentPosition(0);
+        CH1.setSpeed(0);
+        late = in;
+        delays = 0;
+        hostOnDelay = [] {
+            delays++;
+            if (delays == 5)
+                Serial.in += late.substr(0, late.size() / 2);
+            if (delays == 8)
+                Serial.in += late.substr(late.size() / 2);
+        };
+        Serial.out.clear();
+        const unsigned long at = hostMs;
+        Serial.in = "3,8,200,0,0,0\n";
+        run(1);
+        hostOnDelay = nullptr;
+        return hostMs - at;
+    };
+    for (const char *in : {"OFF\n", "off \r\n", "1,1OFF\n", "1,15\nOFF\n", "1,15\n3,8,900,0,0,0\nOFF\n1,15\n", "0,1,900,50,200\n0,1,900,50,200\n0,1,900,50,200\nOFF\n"})
+    {
+        CHECK(step3(in) < 100 && printed("OK: off\r\n") && mode == 0);
+        run(1);
+        CHECK(!printed("1, 15") || strstr(in, "OFF\n1")); // what is behind it counts
+        if (!strstr(in, "OFF\n1"))
+            CHECK(!moving());
+        send("OFF");
+    }
+    CHECK(step3("9\n") > 1900 && mode == 3); // a number waits
+    run(1);
+    CHECK(mode == 0 && printed("9, "));
+    CHECK(step3("0,2,777,50,200\n0,3,666,50,200\n") > 1900 && CH2.maxSpeed() != 777);
+    run(1);
+    CHECK(CH2.maxSpeed() == 777 && CH3.maxSpeed() != 666);
+    run(1);
+    CHECK(CH3.maxSpeed() == 666);
+    // Two moves waiting: an OFF that comes in the second one.
+    step3("0,2,778,50,200\n3,8,400,0,0,0\n0,2,779,50,200\n");
+    run(1);
+    CHECK(CH2.maxSpeed() == 778);
+    delays = 0;
+    late = "0,2,780,50,200\n0,2,781,50,200\nOFF\n";
+    hostOnDelay = [] {
+        if (++delays == 5)
+            Serial.in += late;
+    };
+    const unsigned long second = hostMs;
+    run(1);
+    hostOnDelay = nullptr;
+    CHECK(hostMs - second < 100 && mode == 0 && waiting() == 0);
+    run(3);
+    CHECK(CH2.maxSpeed() == 778 && !moving());
+    // 62 bytes may wait, 63 stop the move.
+    CHECK(step3(std::string(62, '\n')) > 1900 && !printed("ERR"));
+    run(70);
+    CHECK(step3(std::string(63, '\n')) < 200 && printed("ERR: OVERRUN"));
+    run(200);
+    // Half a line that stops for 5 s is dropped: neither its rest nor a line end runs it.
+    // An OFF in it counts, also with its rest only.
+    struct { const char *half, *rest, *reply; int mode; } cuts[] = {
+        {"1,15", "\n", "ERR: line cut", 0}, {"1,1", "5\n", "ERR: line cut", 0}, {"3,8,900,0,0,", "0\n", "ERR: line cut", 0}, {"1,", "1,15\n", "ERR: line cut", 0}, {"0,", "1,15,50,200\n", "ERR: line cut", 0}, {"3,1", "1,5,5,0,0\n", "ERR: line cut", 0},
+        {"7777777777777777777777777777777777777777777777777777777", "1,15\n", "ERR: line cut", 0}, {"OFF", "\n", "OK: off", 0}, {"1,1OFF ", "\n1,15\n", "OK: off", 1},
+        {"1,", "\n1,15\n", "ERR: line cut", 1},
+        {"OF", "F\n", "ERR: line cut", 0}};
+    for (const auto &c : cuts)
+    {
+        send("OFF");
+        Serial.in = c.half;
+        run(1);
+        Serial.out.clear();
+        run(4900);
+        CHECK(mode == 0 && !printed("ERR"));
+        run(200);
+        CHECK(printed(c.reply)); // with nothing behind it
+        Serial.in = c.rest;
+        run(3);
+        CHECK(printed(c.reply) && mode == c.mode && moving() == (c.mode == 1));
+        CHECK(printed("ERR") == (c.reply[0] == 'E'));
+    }
+    send("OFF");
+    // Behind a cut nothing but an OFF counts up to the next line end, and it is said why.
+    Serial.in = "0,1,9";
+    run(5100);
+    CHECK(send("1,15") == "ERR: line cut, send it again\r\n" && mode == 0);
+    CHECK(send("1,15").substr(0, 5) == "1, 15" && mode == 1);
+    Serial.in = "0,1,9";
+    run(5100);
+    CHECK(send("xOFF").substr(0, 7) == "OK: off" && mode == 0);
+    CHECK(send("1,15").substr(0, 5) == "1, 15" && mode == 1);
+    Serial.in = "0,1,9";
+    run(5100);
+    Serial.in = std::string(63, 'x'); // an overrun ends that too
+    run(150);
+    CHECK(send("1,15").substr(0, 5) == "1, 15" && mode == 1);
+    send("OFF");
+    const auto state = [] {
+        return std::vector<long>{mode, motorMask, pos1, pos2, pos3, pos4, inputSteps1, inputSteps2, inputSteps3, inputSteps4, CH1.currentPosition(), CH2.currentPosition(), CH3.currentPosition(), CH4.currentPosition()};
+    };
+    lateByte::cuts(run, state, {"1,15", "2,15,100,200,300,400", "3,1,1,5,5,0", "3,11,5,5,0,0", "0,1,15,50,200", "0,1,1000,30000,200", "0,2,15,5,5", "3,3,3,3,3,3"});
+    // Two lines without the line end between them are no command either.
+    for (const char *two : {"1,11,15", "1,1,15", "1,15,1", "1,15,1,15", "2,15,9,9,9,9,9", "0,1,1000,30000,200,1"})
+        CHECK(send(two).substr(0, 4) == "ERR:" && mode == 0);
+    // What is left of an old line does not make the next one old.
+    Serial.in = "1,1";
+    run(1);
+    hostLevel[2] = LOW;
+    run(5);
+    hostLevel[2] = HIGH;
+    run(5000);
+    Serial.in = "\n1,15\n";
+    run(2);
+    CHECK(mode == 1 && moving());
+    send("OFF");
+    // One typed slowly counts.
+    for (const char *k : {"1", ",", "1", "5", "\n"})
+    {
+        run(4900);
+        Serial.in = k;
+        run(1);
+    }
+    CHECK(mode == 1 && moving());
+    send("OFF");
+    // A byte that is there when the 5 s end, but not read yet, is not late.
+    Serial.in = "1,1";
+    run(1);
+    hostMs += 5000;
+    CHECK(send("5").substr(0, 5) == "1, 15" && mode == 1);
+    lateByte::test(run, [] { return mode == 1; }, "1,1", "5\n", "1,15\n", "1,1OFF");
+    // The same in a 3 move of 14 s, where it counts when a byte came, not when it is read.
+    static struct { const char *half, *rest; int at, restAt; } inMove; // 100 is a second
+    const auto longMove = [&](const char *half, int at, const char *rest, int restAt) {
+        run(200);
+        CH1.setCurrentPosition(0);
+        inMove = {half, rest, at, restAt};
+        delays = 0;
+        hostOnDelay = [] {
+            delays++;
+            if (delays == inMove.at)
+                Serial.in += inMove.half;
+            if (delays == inMove.restAt)
+                Serial.in += inMove.rest;
+        };
+        Serial.out.clear();
+        const unsigned long at0 = hostMs;
+        Serial.in = "3,8,1400,0,0,0\n";
+        run(1);
+        hostOnDelay = nullptr;
+        return hostMs - at0;
+    };
+    CHECK(longMove("0,2,900,50,200\n1,1", 100, "5\n", 590) > 13000); // 4.9 s
+    run(3);
+    CHECK(mode == 1 && moving() && CH2.maxSpeed() == 900 && !printed("line cut"));
+    send("OFF");
+    CHECK(longMove("0,2,901,50,200\n1,1", 100, "5\n0,3,902,50,200\n", 610) > 13000 && printed("ERR: line cut")); // 5.1 s
+    run(1);
+    CHECK(CH2.maxSpeed() == 901 && CH3.maxSpeed() != 902);
+    run(3);
+    CHECK(mode == 3 && !moving() && CH3.maxSpeed() == 902);
+    // What comes right behind an OFF is not lost with the lines before it: of
+    // "12,15,50,0,0,0" a move would be left.
+    CHECK(longMove("1,15\nOFF\n1", 100, "", 0) < 1100 && printed("OK: off"));
+    CHECK(send("2,15,50,0,0,0").substr(0, 4) == "12, " && mode == 0);
+    CHECK(longMove("1,15\nOFF\n1,15\n", 100, "", 0) < 1100 && !printed("1, 15"));
+    run(2);
+    CHECK(printed("1, 15") && mode == 1);
+    send("OFF");
+    // The rest behind a cut, in the move, partly in it, and after it.
+    CHECK(longMove("0,2,905,50,200\n0,1,", 100, "1,15,50\n0,3,906,50,200\n", 700) > 13000);
+    run(5);
+    CHECK(mode == 3 && CH2.maxSpeed() == 905 && CH3.maxSpeed() == 906);
+    CHECK(longMove("0,", 100, "1,1", 1395) > 13000);
+    CHECK(send("5") == "ERR: line cut, send it again\r\n" && mode == 3);
+    CHECK(longMove("0,", 100, "", 0) > 13000 && Serial.out.find("line cut") == Serial.out.rfind("line cut")); // said once
+    CHECK(send("1,15") == "ERR: line cut, send it again\r\n" && mode == 3);
+    CHECK(send("1,15").substr(0, 5) == "1, 15" && mode == 1);
+    send("OFF");
+    CHECK(longMove("1,1OFF", 100, "", 0) < 6200 && printed("OK: off"));
+    run(1); // "Please select only one mode"
+    CHECK(send("1,15") == "ERR: line cut, send it again\r\n" && mode == 0);
+    CHECK(longMove("1,15\n1,15\n1,1OFF", 100, "\n", 610) < 6200 && printed("OK: off") && !printed("ERR"));
+    run(3);
+    CHECK(mode == 0 && !moving() && !printed("1, 15"));
+    send("");
+    CHECK(longMove("0,2,907,50,200\r\n\r", 100, "0,2,908,50,200\r\n", 700) > 13000); // nor is a line end cut
+    run(2);
+    CHECK(!printed("ERR") && CH2.maxSpeed() == 908);
+    CHECK(longMove("0,2,903,50,200\n", 100, "0,2,904,50,200\n", 700) > 13000); // whole lines are not cut
+    run(2);
+    CHECK(!printed("ERR") && CH2.maxSpeed() == 904);
+    CHECK(longMove("OF", 100, "F\n", 610) < 6200 && printed("ERR: line cut") && printed("OK: off"));
+    CHECK(longMove("1,1", 100, "", 0) > 13000); // the rest 1 s after the move, 13 s late
+    run(1000);
+    Serial.in = "5\n";
+    run(3);
+    CHECK(printed("ERR: line cut") && mode != 1);
+    CHECK(longMove("1,1", 1350, "", 0) > 13000); // and here 1.5 s
+    run(1000);
+    Serial.in = "5\n";
+    run(3);
+    CHECK(mode == 1 && !printed("line cut"));
+    send("OFF");
+    // Lines that waited when an e-stop ended the move are old after it.
+    late = std::string(45, '\n') + "1,15\n"; // one a pass: the last is unread at the release
+    delays = 0;
+    hostOnDelay = [] {
+        if (++delays == 5)
+            Serial.in += late;
+        if (delays == 7)
+            hostIsr();
+    };
+    Serial.in = "3,8,200,0,0,0\n";
+    run(1);
+    hostOnDelay = nullptr;
+    run(200);
+    CHECK(!moving() && waiting() == 0 && printed("ERR: STALE"));
+    // One that waited when the buffer filled up is dropped.
+    CHECK(step3("1,15\n1,15\n" + std::string(60, '\n')) < 200 && printed("ERR: OVERRUN"));
+    run(200);
+    CHECK(!moving() && !printed("1, 15"));
+    // Half an OFF in one move, and the rest in the next.
+    step3("3,8,400,0,0,0\nOF");
+    delays = 0;
+    hostOnDelay = [] {
+        if (++delays == 5)
+            Serial.in += "F\n";
+    };
+    const unsigned long next = hostMs;
+    run(1);
+    hostOnDelay = nullptr;
+    CHECK(hostMs - next < 100 && mode == 0);
+    for (int m = 1; m <= 4; m++)
+        send("0," + std::to_string(m) + ",1000,30000,200");
+
     // One LOW sample of the e-stop stops the motors in each mode, and release
     // starts nothing.
     for (const char *move : {"1,15", "2,15,9000,9000,-9000,9000"})
@@ -323,7 +589,7 @@ int main()
     // Of the lines begun before a stop, a stop still counts, and one that is
     // malformed does not. It starts nothing.
     struct { const char *before, *after, *reply; int mode; } stops[] = {
-        {"", "9\n", "9, ", 0}, {"-", "1\n", "-1, ", 0}, {" 4", ",7\n", "4, 7", 0},
+        {"", "9\n", "9, ", 0}, {"-", "1\n", "-1, ", 0}, {" 4", ",7\n", "4, 7", 0}, {"OF", "F\n", "OK: off", 0}, {"1,1", "OFF\n", "OK: off", 0},
         {"9", ",1,15 x\n", "ERR: STALE", 1}, {"9 ", "1,15\n", "ERR: STALE", 1},
         {"1,", "0\n", "ERR: STALE", 1}, {"0", ",1,1000,50,0\n", "ERR: STALE", 1},
         {"2", ",15,5,5,5,5\n", "ERR: STALE", 1}, {"3", ",15,5,5,5,5\n", "ERR: STALE", 1},
@@ -343,6 +609,7 @@ int main()
         Serial.in = l.after;
         run(1);
         CHECK(printed(l.reply) && mode == l.mode && !moving());
+        CHECK(send("0,4,1000,50,200").substr(0, 4) == "0, 4"); // the next line is a new one
         CHECK(l.mode || !printed("ERR"));
     }
 
