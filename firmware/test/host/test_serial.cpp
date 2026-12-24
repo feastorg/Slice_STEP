@@ -13,6 +13,8 @@ void ServoMode(byte, int, int, int, int);
 void StepMode(byte, int, int, int, int);
 void pollOverrun();
 void pollStale();
+void pollEstop();
+void estopISR();
 void pollSerial();
 void handleLine();
 void stopMotors();
@@ -225,6 +227,19 @@ int main()
         run(30);
         CHECK(!moving());
     }
+    // A stop shorter than a loop pass is caught by the interrupt.
+    send("1,15");
+    CHECK(moving());
+    Serial.out.clear();
+    hostIsr();
+    CHECK(!moving() && printed("ERR: ESTOP, motors stopped\r\n"));
+    Serial.out.clear();
+    hostIsr();
+    const unsigned long shortStop = hostMs;
+    StepMode(15, 1000, 1000, 1000, 1000);
+    CHECK(hostMs - shortStop < 100 && printed("ERR: ESTOP, motors stopped\r\n"));
+    run(100);
+
     Serial.out.clear();
     hostLevel[2] = LOW;
     const unsigned long pressed = hostMs;

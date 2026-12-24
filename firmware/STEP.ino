@@ -119,6 +119,7 @@ void setup() {
 
   while (!Serial) delay(1); // wait for Serial on Leonardo/Zero, etc
   bsc::bootWait(estop, 500, onEstop);
+  attachInterrupt(digitalPinToInterrupt(2), estopISR, FALLING);
 
   motorMask = 15; //all on by default (15 is the max.)
 
@@ -132,14 +133,14 @@ void setup() {
   Serial.print(F("STEP ready. Reset: "));
   Serial.print(resetCause(resetFlags));
   Serial.println(F(". Motors stopped, positions 0"));
-  // the longest time between two wdt_reset() is 11.2 ms in simulation
+  // the longest time between two wdt_reset() is PASSN ms in simulation
   wdt_enable(WDTO_250MS);
 }
 
 void loop() {
 
   wdt_reset();
-  onEstop(estop.poll(millis()));
+  pollEstop();
   pollStale();
   pollOverrun();
   if (!rxOverrun) {
@@ -272,7 +273,7 @@ void StepMode(byte useMask, int steps1, int steps2, int steps3, int steps4){
   for(int i=0; i<maxSteps; i++){
     //this loop can take minutes, and no command is read in it
     wdt_reset();
-    onEstop(estop.poll(millis()));
+    pollEstop();
     pollOverrun();
     if(estop.asserted() || rxOverrun){
       return;
@@ -397,6 +398,21 @@ void onEstop(bsc::EStop::Event e) {
     stopMotors();
     Serial.println(F("ERR: ESTOP, motors stopped"));
   }
+}
+
+// A stop can be shorter than a loop pass. The hardware disables the drivers for
+// as long as it lasts, so the motors lose steps: it counts as any other stop.
+volatile bool stopEdge = false;
+void estopISR() {
+  stopEdge = true;
+}
+
+void pollEstop() {
+  noInterrupts();
+  bool edge = stopEdge;
+  stopEdge = false;
+  interrupts();
+  onEstop(estop.update(edge || digitalRead(2) == LOW, millis()));
 }
 
 // A line begun before an e-stop, or while it lasted, must not run after it:

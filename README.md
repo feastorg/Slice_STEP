@@ -177,7 +177,7 @@ Nano may keep resetting before it reaches the sketch, until its power is cycled:
 read that in the bootloader's source and have not tested it.
 
 E-stop: the sketch reads D2 on every loop pass, also during a `3` move, with no
-internal pull-up. While D2 is LOW nothing steps, and `1`, `2` and `3` answer
+internal pull-up, and an interrupt catches a stop shorter than a pass. While D2 is LOW nothing steps, and `1`, `2` and `3` answer
 `ERR: ESTOP`. The hardware disables the drivers by itself and enables them again on
 release, but nothing moves until D2 has been HIGH for 25 ms and a new command
 comes. A line begun before the release does not count: it answers
