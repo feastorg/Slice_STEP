@@ -357,5 +357,46 @@ int main()
     run(150);
     CHECK(!moving());
     CHECK(send("1,15").substr(0, 5) == "1, 15" && moving());
+
+    // Without a mode the sketch says so once, each time it gets there: after a
+    // start, a stop command, an e-stop and an overrun, also from a 3 move.
+    const std::string idle = "Please select only one mode\r\n";
+    const auto said = [&] {
+        int n = 0;
+        for (size_t at = 0; (at = Serial.out.find(idle, at)) != std::string::npos; at++)
+            n++;
+        return n;
+    };
+    for (const char *move : {"1,15", "2,15,9000,9000,9000,9000"})
+        for (int how = 0; how < 3; how++)
+        {
+            CHECK(send(move)[0] == move[0]);
+            run(500);
+            CHECK(said() == 0);
+            if (how == 0)
+                Serial.in = "9\n";
+            else if (how == 1)
+                hostLevel[2] = LOW;
+            else
+                Serial.in = std::string(63, 'x');
+            run(1000);
+            hostLevel[2] = HIGH;
+            run(1000);
+            CHECK(said() == 1 && !moving());
+        }
+    send("9");
+    run(100);
+    CHECK(said() == 0);
+    Serial.out.clear();
+    Serial.in = "3,8,1000,0,0,0\n";
+    hostOnDelay = [] { hostLevel[2] = LOW; }; // in the move
+    run(1);
+    CHECK(mode == 0 && said() == 0);
+    hostOnDelay = nullptr;
+    run(1);
+    CHECK(said() == 1);
+    hostLevel[2] = HIGH;
+    run(1000);
+    CHECK(said() == 1);
     return checkReport("test_serial");
 }
