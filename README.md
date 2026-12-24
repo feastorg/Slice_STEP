@@ -30,10 +30,16 @@ pins 1-2 from J6. No position ties the custom supply to the bus. The jumper
 is not on the parts list: a 2.54 mm shunt rated 3 A (Sullins QPC02SXGN-RC or
 equal).
 
+**Set J5 with the Loaf and J6's supply off.** At 12V the drivers can take 3 A from the Loaf, half of the
+6 A it supplies in all: add up the stack first, as the
+[Loaf's README](https://github.com/feastorg/Loaf_x004#power) shows. In a full stack, use J6.
+
 J2 takes 0-5 V signals only, **no 24 V sensors**: 24 V puts 0.36 W into a 0.25 W
 resistor (R11-R14), whose limit is reached at about 20.9 V. The zeners already
 leak near 5 V, so the top of the range reads a few tenths of a volt low. J2 has
-no ground and no +5V: take the sensors' return to J6 pin 2.
+no ground and no +5V: take the sensors' return to J6 pin 2. With the motors on J6 the
+inputs then read low, by 3 to 6 counts (15 to 30 mV) at 3 A: the motor current lifts the
+Nano's ground above that pin (calculated).
 
 ## Nano pin map
 
@@ -70,7 +76,8 @@ a Loaf.
 
 A stop takes the holding torque away, so **a vertical axis drops**: give it a
 brake or a counterweight. The motor supply stays live. When the line goes high
-again, the hardware enables all four drivers at once.
+again, the hardware enables all four drivers at once. The same happens at switch-on:
+the motors take holding current as soon as the line is high, before any command.
 
 ## USB and an unpowered Loaf
 
@@ -117,6 +124,11 @@ at least 8.2 V on the motor supply:
    formula: check yours.
 2. **Never connect or disconnect a motor while the driver is powered.** That can
    destroy the driver.
+
+**If one motor stays dead,** look for a motor lead that touches ground. An A4988 that sees such a
+short switches off and stays off, without a message, until its logic supply is removed (data sheet,
+page 9). Switching J6 or the e-stop does not clear it. Remove the short, then switch the
+Loaf off and unplug the Nano's USB, which also feeds that supply.
 
 ## Ratings
 
@@ -175,7 +187,8 @@ Each Pololu A4988 carrier (#1182) plugs into two 1x08 2.54 mm female
 headers, 8.5 mm tall and rated 3 A (Sullins PPTC081LFBN-RC or equal; eight in
 all, not on the parts list). Match the VM and DIR marks in each socket to the
 carrier's VMOT and DIR pins: a carrier turned by 180° also fits, and then gets the
-motor supply on its DIR pin. Above the board,
+motor supply on its DIR pin. A fitted carrier covers the marks, so check before
+you press it in. Above the board,
 from Pololu's dimension drawing (md09b, 15 Dec 2015): 8.5 mm socket,
 2.5 mm header spacer, 1.57 mm carrier board, then its parts to 1.8 mm,
 for 14.4 mm in all.
