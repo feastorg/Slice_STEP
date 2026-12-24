@@ -91,6 +91,10 @@ byte lineLen = 0;        // stops at sizeof line, which marks a line too long
 bool rxOverrun = false;  // dropping input until the line is idle
 byte rxOld = 0;          // unread bytes from before the last e-stop release
 bool rxStale = false;    // the line in hand has a byte from before it
+char held[SERIAL_RX_BUFFER_SIZE - 1]; // what came during a StepMode move
+byte heldLen = 0, heldAt = 0;         // and how much of it has been read since
+byte heldSeen = 0;                    // or looked at for an OFF, in this move
+byte offSeen = 0;        // letters of an OFF at the end of what was read
 
 // What reset the Nano, from the flags in MCUSR. optiboot clears them before the
 // sketch starts, so behind it this is usually "unknown".
@@ -275,13 +279,17 @@ void StepMode(byte useMask, int steps1, int steps2, int steps3, int steps4){
   CH4.moveTo(steps4);
 
   
+  heldLen -= heldAt; //left from the move before
+  memmove(held, held + heldAt, heldLen);
+  heldAt = heldSeen = 0;
+
   //loop through max steps, only step when activated or below required steps
   for(int i=0; i<maxSteps; i++){
-    //this loop can take minutes, and no command is read in it
+    //this loop can take minutes, and only an OFF is obeyed in it
     wdt_reset();
     pollEstop();
     pollOverrun();
-    if(estop.asserted() || rxOverrun){
+    if(estop.asserted() || rxOverrun || offInMove()){
       return;
     }
     if(bitRead(useMask, 3) && (i<steps1)){
@@ -429,8 +437,56 @@ void pollStale() {
     return;
   }
   stops = estop.count();
-  rxOld = Serial.available();
+  rxOld = waiting();
   rxStale = lineLen > 0;
+}
+
+int waiting() {
+  return heldLen - heldAt + Serial.available();
+}
+
+char readRx() {
+  if (heldAt == heldLen) {
+    return Serial.read();
+  }
+  const char c = held[heldAt++];
+  if (heldAt == heldLen) {
+    heldAt = heldLen = 0;
+  }
+  return c;
+}
+
+// Follows every byte of the lines. At the end of one that ends in OFF it stops the
+// motors, whatever is before it, and returns true: refused behind a cut line, it
+// would leave them running, and a number there can join up into a command.
+bool takeOff(char c) {
+  if (c == '\r' || c == '\0' || (c == ' ' && offSeen == 3)) {
+    return false;
+  }
+  c = toupper(c);
+  if (c == '\n' && offSeen == 3) {
+    offSeen = 0;
+    stopMotors();
+    Serial.println(F("OK: off"));
+    return true;
+  }
+  offSeen = c == 'O' ? 1 : c == 'F' && (offSeen == 1 || offSeen == 2) ? offSeen + 1 : 0;
+  return false;
+}
+
+// In a StepMode move, which can take minutes: keeps the lines that come for later,
+// but an OFF ends the move, and drops those before it.
+bool offInMove() {
+  while (Serial.available() && heldLen < sizeof held) {
+    held[heldLen++] = Serial.read();
+  }
+  while (heldSeen < heldLen) {
+    if (takeOff(held[heldSeen++])) {
+      heldLen = 0;
+      return true;
+    }
+  }
+  return false;
 }
 
 // A full receive buffer may have lost bytes, and what is left can join up into
@@ -442,7 +498,7 @@ void pollStale() {
 void pollOverrun() {
   static unsigned long lastRx = 0;
   if (!rxOverrun) {
-    if (Serial.available() < SERIAL_RX_BUFFER_SIZE - 1) {
+    if (waiting() < SERIAL_RX_BUFFER_SIZE - 1) {
       return;
     }
     rxOverrun = true;
@@ -452,8 +508,8 @@ void pollOverrun() {
     Serial.println(F("ERR: OVERRUN, motors stopped"));
     lastRx = millis();
   }
-  while (Serial.available()) {
-    Serial.read();
+  while (waiting()) {
+    readRx();
     lastRx = millis();
   }
   if (millis() - lastRx >= RX_IDLE_MS) {
@@ -464,11 +520,16 @@ void pollOverrun() {
 
 // At most one line per loop pass.
 void pollSerial() {
-  while (Serial.available()) {
-    char inChar = (char)Serial.read();
+  while (waiting()) {
+    char inChar = readRx();
     if (rxOld) {
       rxOld--;
       rxStale = true;
+    }
+    if (takeOff(inChar)) {
+      lineLen = 0;
+      rxStale = false;
+      return;
     }
     if (inChar == '\r') {
       continue;
@@ -533,7 +594,7 @@ void handleLine(bool stale) {
     return;
   }
   if (!ok) {
-    Serial.println(F("ERR: want whole numbers: 0,motor 1-4,max speed,accel,speed | 1,mask 0-15 | 2 or 3,mask,m1,m2,m3,m4"));
+    Serial.println(F("ERR: want whole numbers: 0,motor 1-4,max speed,accel,speed | 1,mask 0-15 | 2 or 3,mask,m1,m2,m3,m4 | OFF"));
     return;
   }
 

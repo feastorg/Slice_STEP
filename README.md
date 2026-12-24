@@ -244,7 +244,7 @@ internal pull-up, and an interrupt catches a stop shorter than a pass. While D2 
 `ERR: ESTOP`. The hardware disables the drivers by itself and enables them again on
 release, but nothing moves until D2 has been HIGH for 25 ms and a new command
 comes. A line begun before the release does not count: it answers
-`ERR: STALE, send it again`. Only a stop (any other number, below) always counts,
+`ERR: STALE, send it again`. Only a stop (`OFF`, or a number other than 0 to 3) always counts,
 however old it is. The motors are free during a stop, so their positions are then unknown.
 
 It takes one command per line on serial, 115200 baud, as whole numbers separated
@@ -255,8 +255,14 @@ by commas. Bits 3 to 0 of the mask, 0 to 15, are motors 1 to 4, so 15 is all fou
 | `0,<motor>,<max speed>,<acceleration>,<speed>` | Set motor 1 to 4 up, in steps/s and steps/s², both at least 1. The last number is the speed for `1`. |
 | `1,<mask>` | Run at the set speed, until another command |
 | `2,<mask>,<m1>,<m2>,<m3>,<m4>` | Move to these positions, in steps |
-| `3,<mask>,<m1>,<m2>,<m3>,<m4>` | Move forward to these positions, trying one step every 10 ms for the largest number of steps, so a slowly accelerating motor stops short. No command is read until it ends. |
-| any other number | Stop |
+| `3,<mask>,<m1>,<m2>,<m3>,<m4>` | Move forward to these positions, trying one step every 10 ms for the largest number of steps, so a slowly accelerating motor stops short. Of the commands sent during the move only `OFF` counts at once; the others wait until it ends. |
+| `OFF` | Stop, at once in every mode |
+| any other number | Stop, but not during a `3` move |
+
+**To stop, send `OFF`, not a number.** It counts in lower case too, however old it is, and at the
+end of any line, also behind half a line that was cut. A number is refused there or, worse, joins up
+into a command: half a `1,1` and a `5` run all four motors. With anything but spaces behind
+it, it is no `OFF`. The drivers stay enabled and hold the motors.
 
 The sketch repeats the numbers back. A line that is malformed or lacks an argument
 answers `ERR` and changes nothing. When the sketch stops, and after a start, it prints
