@@ -86,6 +86,7 @@ bsc::EStop estop(2, bsc::EStop::NoPullUp);
 void onEstop(bsc::EStop::Event e); // the builder does not declare it: its type has ::
 
 const unsigned long RX_IDLE_MS = 100;
+const unsigned long RX_LINE_MS = 5000; // a line that stops for longer is dropped
 char line[50];           // the serial line in hand
 byte lineLen = 0;        // stops at sizeof line, which marks a line too long
 bool rxOverrun = false;  // dropping input until the line is idle
@@ -474,19 +475,50 @@ bool takeOff(char c) {
   return false;
 }
 
+// Half a line would wait for ever: its rest, or just a line end, would run it hours
+// later. True if the byte that is about to be read from the port comes that late.
+bool late() {
+  static unsigned long lastByte = 0;
+  const unsigned long now = millis();
+  const bool is = now - lastByte >= RX_LINE_MS;
+  lastByte = now;
+  return is;
+}
+
+// What such a line leaves: only an OFF at its end counts, and half an OFF with its rest.
+bool dropCut() {
+  if (offSeen == 3) {
+    return takeOff('\n');
+  }
+  Serial.println(F("ERR: line cut, send it again"));
+  return false;
+}
+
 // In a StepMode move, which can take minutes: keeps the lines that come for later,
 // but an OFF ends the move, and drops those before it.
 bool offInMove() {
-  while (Serial.available() && heldLen < sizeof held) {
+  while (true) {
+    while (heldSeen < heldLen) {
+      if (takeOff(held[heldSeen++])) {
+        heldLen = 0;
+        return true;
+      }
+    }
+    if (!Serial.available() || heldLen == sizeof held) {
+      return false;
+    }
+    if (late() && heldLen && held[heldLen - 1] != '\n') {
+      if (dropCut()) {
+        heldLen = 0;
+        return true;
+      }
+      while (heldLen && held[heldLen - 1] != '\n') {
+        heldLen--;
+      }
+      heldSeen = heldLen;
+    }
     held[heldLen++] = Serial.read();
   }
-  while (heldSeen < heldLen) {
-    if (takeOff(held[heldSeen++])) {
-      heldLen = 0;
-      return true;
-    }
-  }
-  return false;
 }
 
 // A full receive buffer may have lost bytes, and what is left can join up into
@@ -521,6 +553,12 @@ void pollOverrun() {
 // At most one line per loop pass.
 void pollSerial() {
   while (waiting()) {
+    if (heldAt == heldLen && late() && lineLen) {
+      lineLen = 0;
+      rxStale = false;
+      dropCut();
+      return;
+    }
     char inChar = readRx();
     if (rxOld) {
       rxOld--;

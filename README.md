@@ -264,6 +264,10 @@ end of any line, also behind half a line that was cut. A number is refused there
 into a command: half a `1,1` and a `5` run all four motors. With anything but spaces behind
 it, it is no `OFF`. The drivers stay enabled and hold the motors.
 
+A line that stops for 5 s before its end is dropped, also during a `3` move, and the next byte
+answers `ERR: line cut, send it again`, so half a move cannot run later. An `OFF` that waits like
+that counts when the next byte comes.
+
 The sketch repeats the numbers back. A line that is malformed or lacks an argument
 answers `ERR` and changes nothing. When the sketch stops, and after a start, it prints
 `Please select only one mode` once: it waits for a `1`, `2` or `3`.

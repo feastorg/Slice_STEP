@@ -18,6 +18,8 @@ void estopISR();
 void pollSerial();
 int waiting();
 char readRx();
+bool late();
+bool dropCut();
 bool offInMove();
 void handleLine(bool);
 void stopMotors();
@@ -340,6 +342,94 @@ int main()
     run(70);
     CHECK(step3(std::string(63, '\n')) < 200 && printed("ERR: OVERRUN"));
     run(200);
+    // Half a line that stops for 5 s is dropped: neither its rest nor a line end runs it.
+    // An OFF in it counts, also with its rest only.
+    struct { const char *half, *rest, *reply; int mode; } cuts[] = {
+        {"1,15", "\n", "ERR: line cut", 0}, {"1,1", "5\n", "ERR: line cut", 0}, {"3,8,900,0,0,", "0\n", "ERR: line cut", 0}, {"1,", "1,15\n", "ERR: line cut", 1},
+        {"7777777777777777777777777777777777777777777777777777777", "1,15\n", "ERR: line cut", 1}, {"OFF", "\n", "OK: off", 0}, {"1,1OFF ", "1,15\n", "OK: off", 1},
+        {"OF", "F\n", "ERR: line cut", 0}};
+    for (const auto &c : cuts)
+    {
+        send("OFF");
+        Serial.in = c.half;
+        run(1);
+        Serial.out.clear();
+        run(5000);
+        CHECK(!moving() && !printed("ERR"));
+        Serial.in = c.rest;
+        run(3);
+        CHECK(printed(c.reply) && mode == c.mode && moving() == (c.mode == 1));
+        CHECK(printed("ERR") == (c.reply[0] == 'E'));
+    }
+    send("OFF");
+    // What is left of an old line does not make the next one old.
+    Serial.in = "1,1";
+    run(1);
+    hostLevel[2] = LOW;
+    run(5);
+    hostLevel[2] = HIGH;
+    run(5000);
+    Serial.in = "1,15\n";
+    run(2);
+    CHECK(mode == 1 && moving());
+    send("OFF");
+    // One typed slowly counts.
+    for (const char *k : {"1", ",", "1", "5", "\n"})
+    {
+        run(4900);
+        Serial.in = k;
+        run(1);
+    }
+    CHECK(mode == 1 && moving());
+    send("OFF");
+    // The same in a 3 move of 14 s, where it counts when a byte came, not when it is read.
+    static struct { const char *half, *rest; int at, restAt; } inMove; // 100 is a second
+    const auto longMove = [&](const char *half, int at, const char *rest, int restAt) {
+        run(200);
+        CH1.setCurrentPosition(0);
+        inMove = {half, rest, at, restAt};
+        delays = 0;
+        hostOnDelay = [] {
+            delays++;
+            if (delays == inMove.at)
+                Serial.in += inMove.half;
+            if (delays == inMove.restAt)
+                Serial.in += inMove.rest;
+        };
+        Serial.out.clear();
+        const unsigned long at0 = hostMs;
+        Serial.in = "3,8,1400,0,0,0\n";
+        run(1);
+        hostOnDelay = nullptr;
+        return hostMs - at0;
+    };
+    CHECK(longMove("0,2,900,50,200\n1,1", 100, "5\n", 590) > 13000); // 4.9 s
+    run(3);
+    CHECK(mode == 1 && moving() && CH2.maxSpeed() == 900 && !printed("line cut"));
+    send("OFF");
+    CHECK(longMove("0,2,901,50,200\n1,1", 100, "5\n0,3,902,50,200\n", 610) > 13000 && printed("ERR: line cut")); // 5.1 s
+    run(1);
+    CHECK(CH2.maxSpeed() == 901 && CH3.maxSpeed() != 902);
+    run(3);
+    CHECK(mode == 0 && !moving() && CH3.maxSpeed() == 902);
+    CHECK(longMove("1,15\n1,1OFF", 100, "\n", 610) < 6200 && printed("OK: off") && !printed("ERR"));
+    run(3);
+    CHECK(mode == 0 && !moving() && !printed("1, 15"));
+    CHECK(longMove("0,2,903,50,200\n", 100, "0,2,904,50,200\n", 700) > 13000); // whole lines are not cut
+    run(2);
+    CHECK(!printed("ERR") && CH2.maxSpeed() == 904);
+    CHECK(longMove("OF", 100, "F\n", 610) < 6200 && printed("ERR: line cut") && printed("OK: off"));
+    CHECK(longMove("1,1", 100, "", 0) > 13000); // the rest 1 s after the move, 13 s late
+    run(1000);
+    Serial.in = "5\n";
+    run(3);
+    CHECK(printed("ERR: line cut") && mode != 1);
+    CHECK(longMove("1,1", 1350, "", 0) > 13000); // and here 1.5 s
+    run(1000);
+    Serial.in = "5\n";
+    run(3);
+    CHECK(mode == 1 && !printed("line cut"));
+    send("OFF");
     // Lines that waited when an e-stop ended the move are old after it.
     late = std::string(45, '\n') + "1,15\n"; // one a pass: the last is unread at the release
     delays = 0;
