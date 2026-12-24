@@ -1,5 +1,5 @@
 // The serial commands: what is refused, and a full receive buffer, which stops
-// the motors.
+// the motors, and the e-stop on D2.
 #include <Arduino.h>
 #include "check.h"
 
@@ -14,6 +14,7 @@ void StepMode(byte, int, int, int, int);
 void pollOverrun();
 void pollSerial();
 void handleLine();
+void stopMotors();
 #include "../../STEP.ino"
 
 // The board's pins for motors 1 to 4 (README, Nano pin map).
@@ -61,11 +62,17 @@ static void overrun(const char *line)
 
 int main()
 {
-    hostLevel[2] = HIGH;
+    // The e-stop held at power-up: no internal pull-up, and nothing moves.
     hostMsStep = 1;
     setup();
     hostMsStep = 0;
-    run(5);
+    CHECK(hostMode[2] == INPUT);
+    CHECK(printed("ERR: ESTOP, motors stopped\r\n"));
+    for (const char *move : {"1,15", "2,15,50,50,50,50", "3,15,5,5,5,5"})
+        CHECK(send(move).substr(0, 12) == "ERR: ESTOP\r\n");
+    CHECK(send("0,1,900,50,200").substr(0, 23) == "0, 1, 900, 50, 200, 0\r\n"); // moves nothing
+    hostLevel[2] = HIGH;
+    run(30);
     CHECK(!moving());
 
     // Each motor steps on its own pins and no other.
@@ -184,5 +191,26 @@ int main()
     CHECK(printed("ERR: OVERRUN"));
     run(200);
     CHECK(CH1.currentPosition() == 0);
+
+    // One LOW sample of the e-stop stops the motors in each mode, and release
+    // starts nothing.
+    for (const char *move : {"1,15", "2,15,9000,9000,-9000,9000"})
+    {
+        CHECK(send(move)[0] == move[0] && moving());
+        Serial.out.clear();
+        hostLevel[2] = LOW;
+        CHECK(stepsIn(1) == 0 && printed("ERR: ESTOP, motors stopped\r\n"));
+        CHECK(send(move).substr(0, 12) == "ERR: ESTOP\r\n");
+        hostLevel[2] = HIGH;
+        run(10);
+        CHECK(send(move).substr(0, 12) == "ERR: ESTOP\r\n"); // inside the 25 ms release debounce
+        run(30);
+        CHECK(!moving());
+    }
+    Serial.out.clear();
+    hostLevel[2] = LOW;
+    const unsigned long pressed = hostMs;
+    StepMode(15, 1000, 1000, 1000, 1000);
+    CHECK(hostMs - pressed < 100 && printed("ERR: ESTOP, motors stopped\r\n"));
     return checkReport("test_serial");
 }

@@ -152,18 +152,19 @@ blocks at 10.0 mm (TE drawing 282834 rev D); none of these has a 3D model.
   hand parts; a break-off tab sits partly in front of D1.
 - Tested: no bench records yet.
 - Known issues: the core v1 follow-up issue (open items from this
-  round: part numbers, the carriers' RESET pins, the J5 +12V run width,
-  firmware E-stop).
+  round: part numbers, the carriers' RESET pins, the J5 +12V run width).
 
 ## Use
 
 Firmware: [`firmware/STEP.ino`](firmware/STEP.ino), using AccelStepper,
 I2C address 20. Build it with `pio run` in `firmware/`; `make -C test/host` there
-runs its host tests, after `pio pkg install`. It does not read the E-stop on D2
-yet; the hardware gate above disables the drivers regardless. When it does, it reads D2 with no
-internal pull-up, as
-[Slice firmware](https://github.com/feastorg/bread-infra/blob/main/spec/slice/firmware.md#e-stop-input)
-requires of a G3 board.
+runs its host tests, after `pio pkg install`.
+
+E-stop: the sketch reads D2 on every loop pass, also during a `3` move, with no
+internal pull-up. While D2 is LOW nothing steps, and `1`, `2` and `3` answer
+`ERR: ESTOP`. The hardware disables the drivers by itself and enables them again on
+release, but nothing moves until D2 has been HIGH for 25 ms and a new command
+comes. The motors are free during a stop, so their positions are then unknown.
 
 It takes one command per line on serial, 115200 baud, as whole numbers separated
 by commas. Bits 3 to 0 of the mask are motors 1 to 4, so 15 is all four.

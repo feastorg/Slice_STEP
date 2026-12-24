@@ -2,6 +2,7 @@
 #include <AccelStepper.h>
 #include <Wire.h>
 #include <SPI.h>
+#include <bread_slice_core.h>
 #include <bsc_parse.h>
 
 #define I2C_ADR 20 //Set this however you want
@@ -77,12 +78,20 @@ AccelStepper CH2(motorInterfaceType, stepPin2, dirPin2);
 AccelStepper CH3(motorInterfaceType, stepPin3, dirPin3);
 AccelStepper CH4(motorInterfaceType, stepPin4, dirPin4);
 
+// The buffered bus e-stop, LOW = stop. No internal pull-up: it would hold an
+// open line at run. The hardware disables the drivers in a stop; the sketch
+// stops stepping, so that nothing moves when they come back on release.
+bsc::EStop estop(2, bsc::EStop::NoPullUp);
+void onEstop(bsc::EStop::Event e); // the builder does not declare it: its type has ::
+
 const unsigned long RX_IDLE_MS = 100;
 char line[50];           // the serial line in hand
 byte lineLen = 0;        // stops at sizeof line, which marks a line too long
 bool rxOverrun = false;  // dropping input until the line is idle
 
 void setup() {
+
+  estop.begin();
 
   Wire.begin(I2C_ADR);            // join i2c bus with address #8
   Wire.onReceive(receiveEvent); // register event
@@ -91,7 +100,7 @@ void setup() {
   Serial.begin(115200);
 
   while (!Serial) delay(1); // wait for Serial on Leonardo/Zero, etc
-  delay(500);
+  bsc::bootWait(estop, 500, onEstop);
 
   motorMask = 15; //all on by default (15 is the max.)
 
@@ -103,6 +112,7 @@ void setup() {
 
 void loop() {
 
+  onEstop(estop.poll(millis()));
   pollOverrun();
   if (!rxOverrun) {
     pollSerial();
@@ -232,8 +242,10 @@ void StepMode(byte useMask, int steps1, int steps2, int steps3, int steps4){
   
   //loop through max steps, only step when activated or below required steps
   for(int i=0; i<maxSteps; i++){
-    pollOverrun(); //this loop can take minutes, and no command is read in it
-    if(rxOverrun){
+    //this loop can take minutes, and no command is read in it
+    onEstop(estop.poll(millis()));
+    pollOverrun();
+    if(estop.asserted() || rxOverrun){
       return;
     }
     if(bitRead(useMask, 3) && (i<steps1)){
@@ -350,6 +362,14 @@ void stopMotors() {
   inputSteps4 = 0;
 }
 
+// Nothing moves again on release until a new mode command.
+void onEstop(bsc::EStop::Event e) {
+  if (e == bsc::EStop::Pressed) {
+    stopMotors();
+    Serial.println(F("ERR: ESTOP, motors stopped"));
+  }
+}
+
 // A full receive buffer may have lost bytes, and what is left can join up into
 // a command that was never sent, such as a longer move. So nothing from before
 // the line has been idle for RX_IDLE_MS is used. The lost bytes may have been
@@ -428,6 +448,11 @@ void handleLine() {
   const byte needs[4] = {5, 2, 6, 6}; //fields used by commands 0 to 3
   if (!ok || (v[0] >= 0 && v[0] <= 3 && n < needs[v[0]])) {
     Serial.println(F("ERR: want whole numbers: 0,motor,max speed,accel,speed | 1,mask | 2 or 3,mask,m1,m2,m3,m4"));
+    return;
+  }
+
+  if (estop.asserted() && v[0] >= 1 && v[0] <= 3) {
+    Serial.println(F("ERR: ESTOP"));
     return;
   }
 
