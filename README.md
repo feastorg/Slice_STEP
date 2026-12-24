@@ -184,11 +184,11 @@ comes. A line begun before the release does not count: it answers
 `ERR: STALE, send it again`. The motors are free during a stop, so their positions are then unknown.
 
 It takes one command per line on serial, 115200 baud, as whole numbers separated
-by commas. Bits 3 to 0 of the mask are motors 1 to 4, so 15 is all four.
+by commas. Bits 3 to 0 of the mask, 0 to 15, are motors 1 to 4, so 15 is all four.
 
 | Command | Does |
 | --- | --- |
-| `0,<motor>,<max speed>,<acceleration>,<speed>` | Set one motor up, in steps/s and steps/s². The last number is the speed for `1`. |
+| `0,<motor>,<max speed>,<acceleration>,<speed>` | Set motor 1 to 4 up, in steps/s and steps/s², both at least 1. The last number is the speed for `1`. |
 | `1,<mask>` | Run at the set speed, until another command |
 | `2,<mask>,<m1>,<m2>,<m3>,<m4>` | Move to these positions, in steps |
 | `3,<mask>,<m1>,<m2>,<m3>,<m4>` | Move forward to these positions, trying one step every 10 ms for the largest number of steps, so a slowly accelerating motor stops short. No command is read until it ends. |

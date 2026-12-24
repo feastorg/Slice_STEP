@@ -501,8 +501,16 @@ void handleLine() {
     n++;
   }
   const byte needs[4] = {5, 2, 6, 6}; //fields used by commands 0 to 3
-  if (!ok || (v[0] >= 0 && v[0] <= 3 && n < needs[v[0]])) {
-    Serial.println(F("ERR: want whole numbers: 0,motor,max speed,accel,speed | 1,mask | 2 or 3,mask,m1,m2,m3,m4"));
+  ok = ok && (v[0] < 0 || v[0] > 3 || n >= needs[v[0]]);
+  if (ok && v[0] == 0) {
+    //a max speed of 0 would stall a move until the next command 0
+    ok = v[1] >= 1 && v[1] <= 4 && v[2] >= 1 && v[3] >= 1;
+  }
+  else if (ok && v[0] >= 1 && v[0] <= 3) {
+    ok = v[1] >= 0 && v[1] <= 15;
+  }
+  if (!ok) {
+    Serial.println(F("ERR: want whole numbers: 0,motor 1-4,max speed,accel,speed | 1,mask 0-15 | 2 or 3,mask,m1,m2,m3,m4"));
     return;
   }
 
