@@ -96,6 +96,8 @@ char held[SERIAL_RX_BUFFER_SIZE - 1]; // what came during a StepMode move
 byte heldLen = 0, heldAt = 0;         // and how much of it has been read since
 byte heldSeen = 0;                    // or looked at for an OFF, in this move
 byte offSeen = 0;        // letters of an OFF at the end of what was read
+bool behindCut = false;  // up to the next line end is the rest of a line that was dropped
+const char CUT = 24;     // marks that in held
 
 // What reset the Nano, from the flags in MCUSR. optiboot clears them before the
 // sketch starts, so behind it this is usually "unknown".
@@ -476,16 +478,20 @@ bool takeOff(char c) {
 }
 
 // Half a line would wait for ever: its rest, or just a line end, would run it hours
-// later. True if the byte that is about to be read from the port comes that late.
-bool late() {
+// later. So it is dropped once it has waited for RX_LINE_MS, also if nothing more comes.
+// n is how many bytes wait: asked again, a byte that came in between would be read
+// without this check.
+bool cut(int n, bool half) {
   static unsigned long lastByte = 0;
-  const unsigned long now = millis();
-  const bool is = now - lastByte >= RX_LINE_MS;
-  lastByte = now;
-  return is;
+  const bool late = !n && half && millis() - lastByte >= RX_LINE_MS;
+  if (n || late) {
+    lastByte = millis();
+  }
+  return late;
 }
 
 // What such a line leaves: only an OFF at its end counts, and half an OFF with its rest.
+// Its rest can look like a command: of "0,1,15" the "1,15" runs the motors.
 bool dropCut() {
   if (offSeen == 3) {
     return takeOff('\n');
@@ -497,28 +503,32 @@ bool dropCut() {
 // In a StepMode move, which can take minutes: keeps the lines that come for later,
 // but an OFF ends the move, and drops those before it.
 bool offInMove() {
-  while (true) {
-    while (heldSeen < heldLen) {
-      if (takeOff(held[heldSeen++])) {
-        heldLen = 0;
-        return true;
+  while (heldSeen < heldLen) {
+    if (takeOff(held[heldSeen++])) {
+      heldAt = heldSeen; //what is behind it counts
+      if (heldAt == heldLen) {
+        heldAt = heldLen = 0;
       }
+      return true;
     }
-    if (!Serial.available() || heldLen == sizeof held) {
-      return false;
-    }
-    if (late() && heldLen && held[heldLen - 1] != '\n') {
-      if (dropCut()) {
-        heldLen = 0;
-        return true;
-      }
-      while (heldLen && held[heldLen - 1] != '\n') {
-        heldLen--;
-      }
-      heldSeen = heldLen;
-    }
-    held[heldLen++] = Serial.read();
   }
+  int n = Serial.available();
+  if (cut(n, heldLen && held[heldLen - 1] != '\n' && held[heldLen - 1] != CUT)) {
+    if (dropCut()) {
+      heldLen = 0;
+      behindCut = true;
+      return true;
+    }
+    held[heldLen++] = CUT; //there is room: 63 bytes are an overrun
+    heldSeen = heldLen;
+  }
+  while (n-- && heldLen < sizeof held) {
+    const char c = Serial.read();
+    if (c != '\r') { //alone it would look like half a line
+      held[heldLen++] = c;
+    }
+  }
+  return false;
 }
 
 // A full receive buffer may have lost bytes, and what is left can join up into
@@ -535,6 +545,7 @@ void pollOverrun() {
     }
     rxOverrun = true;
     lineLen = 0;
+    behindCut = false;
     rxStale = false;
     stopMotors();
     Serial.println(F("ERR: OVERRUN, motors stopped"));
@@ -552,19 +563,27 @@ void pollOverrun() {
 
 // At most one line per loop pass.
 void pollSerial() {
-  while (waiting()) {
-    if (heldAt == heldLen && late() && lineLen) {
-      lineLen = 0;
-      rxStale = false;
-      dropCut();
-      return;
-    }
+  int n = Serial.available();
+  if (cut(n, lineLen && heldAt == heldLen)) {
+    lineLen = 0;
+    rxStale = false;
+    behindCut = true;
+    dropCut();
+    return;
+  }
+  n += heldLen - heldAt;
+  while (n--) {
     char inChar = readRx();
     if (rxOld) {
       rxOld--;
       rxStale = true;
     }
+    if (inChar == CUT) {
+      behindCut = true;
+      continue;
+    }
     if (takeOff(inChar)) {
+      behindCut = false;
       lineLen = 0;
       rxStale = false;
       return;
@@ -588,7 +607,13 @@ void pollSerial() {
     bool stale = rxStale && lineLen;
     lineLen = 0;
     rxStale = false;
-    if (!fits) {
+    if (behindCut) {
+      behindCut = false;
+      if (line[0] || !fits) {
+        Serial.println(F("ERR: line cut, send it again"));
+      }
+    }
+    else if (!fits) {
       Serial.println(stale ? F("ERR: STALE, send it again") : F("ERR: line too long"));
     }
     else if (line[0]) {
@@ -598,9 +623,10 @@ void pollSerial() {
   }
 }
 
-// "<command>,<arg1>,...", up to five arguments, whole numbers. A command needs
-// all the arguments it uses; the rest may be left out. Anything else is
-// refused and changes nothing. Of the stale lines only a stop counts.
+// "<command>,<arg1>,...", up to five arguments, whole numbers. Commands 0 to 3 need as
+// many as they use, no more: "1,1" and "1,15" without the line end between them are no
+// command. Anything else is refused and changes nothing. Of the stale lines only a stop
+// counts.
 void handleLine(bool stale) {
   long v[6];
   byte n = 0;
@@ -618,8 +644,8 @@ void handleLine(bool stale) {
     ok = n < 6 && bsc::parseLong(field, -32768, 32767, &v[n]);
     n++;
   }
-  const byte needs[4] = {5, 2, 6, 6}; //fields used by commands 0 to 3
-  ok = ok && (v[0] < 0 || v[0] > 3 || n >= needs[v[0]]);
+  const byte needs[4] = {5, 2, 6, 6}; //fields of commands 0 to 3
+  ok = ok && (v[0] < 0 || v[0] > 3 || n == needs[v[0]]);
   if (ok && v[0] == 0) {
     //a max speed of 0 would stall a move until the next command 0
     ok = v[1] >= 1 && v[1] <= 4 && v[2] >= 1 && v[3] >= 1;

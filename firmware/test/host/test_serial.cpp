@@ -1,7 +1,9 @@
 // The serial commands: what is refused, and a full receive buffer, which stops
 // the motors, the e-stop on D2, and the watchdog.
+#include <vector> // before the macros of Arduino.h
 #include <Arduino.h>
 #include "check.h"
+#include "late_byte.h"
 
 // The Arduino builder declares a sketch's functions; these are used before
 // they are defined.
@@ -18,7 +20,7 @@ void estopISR();
 void pollSerial();
 int waiting();
 char readRx();
-bool late();
+bool cut(int, bool);
 bool dropCut();
 bool offInMove();
 void handleLine(bool);
@@ -180,7 +182,7 @@ int main()
     pollSerial();
     CHECK(CH1.speed() == 0 && CH1.distanceToGo() == 0);
     send("9");
-    // A stop ends the move of each motor.
+    // A stop ends the move of each motor, by a number and by OFF.
     send("2,15,900,-900,900,-900");
     CHECK(moving());
     send("9");
@@ -345,8 +347,9 @@ int main()
     // Half a line that stops for 5 s is dropped: neither its rest nor a line end runs it.
     // An OFF in it counts, also with its rest only.
     struct { const char *half, *rest, *reply; int mode; } cuts[] = {
-        {"1,15", "\n", "ERR: line cut", 0}, {"1,1", "5\n", "ERR: line cut", 0}, {"3,8,900,0,0,", "0\n", "ERR: line cut", 0}, {"1,", "1,15\n", "ERR: line cut", 1},
-        {"7777777777777777777777777777777777777777777777777777777", "1,15\n", "ERR: line cut", 1}, {"OFF", "\n", "OK: off", 0}, {"1,1OFF ", "1,15\n", "OK: off", 1},
+        {"1,15", "\n", "ERR: line cut", 0}, {"1,1", "5\n", "ERR: line cut", 0}, {"3,8,900,0,0,", "0\n", "ERR: line cut", 0}, {"1,", "1,15\n", "ERR: line cut", 0}, {"0,", "1,15,50,200\n", "ERR: line cut", 0}, {"3,1", "1,5,5,0,0\n", "ERR: line cut", 0},
+        {"7777777777777777777777777777777777777777777777777777777", "1,15\n", "ERR: line cut", 0}, {"OFF", "\n", "OK: off", 0}, {"1,1OFF ", "\n1,15\n", "OK: off", 1},
+        {"1,", "\n1,15\n", "ERR: line cut", 1},
         {"OF", "F\n", "ERR: line cut", 0}};
     for (const auto &c : cuts)
     {
@@ -354,14 +357,38 @@ int main()
         Serial.in = c.half;
         run(1);
         Serial.out.clear();
-        run(5000);
-        CHECK(!moving() && !printed("ERR"));
+        run(4900);
+        CHECK(mode == 0 && !printed("ERR"));
+        run(200);
+        CHECK(printed(c.reply)); // with nothing behind it
         Serial.in = c.rest;
         run(3);
         CHECK(printed(c.reply) && mode == c.mode && moving() == (c.mode == 1));
         CHECK(printed("ERR") == (c.reply[0] == 'E'));
     }
     send("OFF");
+    // Behind a cut nothing but an OFF counts up to the next line end, and it is said why.
+    Serial.in = "0,1,9";
+    run(5100);
+    CHECK(send("1,15") == "ERR: line cut, send it again\r\n" && mode == 0);
+    CHECK(send("1,15").substr(0, 5) == "1, 15" && mode == 1);
+    Serial.in = "0,1,9";
+    run(5100);
+    CHECK(send("xOFF").substr(0, 7) == "OK: off" && mode == 0);
+    CHECK(send("1,15").substr(0, 5) == "1, 15" && mode == 1);
+    Serial.in = "0,1,9";
+    run(5100);
+    Serial.in = std::string(63, 'x'); // an overrun ends that too
+    run(150);
+    CHECK(send("1,15").substr(0, 5) == "1, 15" && mode == 1);
+    send("OFF");
+    const auto state = [] {
+        return std::vector<long>{mode, motorMask, pos1, pos2, pos3, pos4, inputSteps1, inputSteps2, inputSteps3, inputSteps4, CH1.currentPosition(), CH2.currentPosition(), CH3.currentPosition(), CH4.currentPosition()};
+    };
+    lateByte::cuts(run, state, {"1,15", "2,15,100,200,300,400", "3,1,1,5,5,0", "3,11,5,5,0,0", "0,1,15,50,200", "0,1,1000,30000,200", "0,2,15,5,5", "3,3,3,3,3,3"});
+    // Two lines without the line end between them are no command either.
+    for (const char *two : {"1,11,15", "1,1,15", "1,15,1", "1,15,1,15", "2,15,9,9,9,9,9", "0,1,1000,30000,200,1"})
+        CHECK(send(two).substr(0, 4) == "ERR:" && mode == 0);
     // What is left of an old line does not make the next one old.
     Serial.in = "1,1";
     run(1);
@@ -369,7 +396,7 @@ int main()
     run(5);
     hostLevel[2] = HIGH;
     run(5000);
-    Serial.in = "1,15\n";
+    Serial.in = "\n1,15\n";
     run(2);
     CHECK(mode == 1 && moving());
     send("OFF");
@@ -382,6 +409,12 @@ int main()
     }
     CHECK(mode == 1 && moving());
     send("OFF");
+    // A byte that is there when the 5 s end, but not read yet, is not late.
+    Serial.in = "1,1";
+    run(1);
+    hostMs += 5000;
+    CHECK(send("5").substr(0, 5) == "1, 15" && mode == 1);
+    lateByte::test(run, [] { return mode == 1; }, "1,1", "5\n", "1,15\n", "1,1OFF");
     // The same in a 3 move of 14 s, where it counts when a byte came, not when it is read.
     static struct { const char *half, *rest; int at, restAt; } inMove; // 100 is a second
     const auto longMove = [&](const char *half, int at, const char *rest, int restAt) {
@@ -411,10 +444,35 @@ int main()
     run(1);
     CHECK(CH2.maxSpeed() == 901 && CH3.maxSpeed() != 902);
     run(3);
-    CHECK(mode == 0 && !moving() && CH3.maxSpeed() == 902);
-    CHECK(longMove("1,15\n1,1OFF", 100, "\n", 610) < 6200 && printed("OK: off") && !printed("ERR"));
+    CHECK(mode == 3 && !moving() && CH3.maxSpeed() == 902);
+    // What comes right behind an OFF is not lost with the lines before it: of
+    // "12,15,50,0,0,0" a move would be left.
+    CHECK(longMove("1,15\nOFF\n1", 100, "", 0) < 1100 && printed("OK: off"));
+    CHECK(send("2,15,50,0,0,0").substr(0, 4) == "12, " && mode == 0);
+    CHECK(longMove("1,15\nOFF\n1,15\n", 100, "", 0) < 1100 && !printed("1, 15"));
+    run(2);
+    CHECK(printed("1, 15") && mode == 1);
+    send("OFF");
+    // The rest behind a cut, in the move, partly in it, and after it.
+    CHECK(longMove("0,2,905,50,200\n0,1,", 100, "1,15,50\n0,3,906,50,200\n", 700) > 13000);
+    run(5);
+    CHECK(mode == 3 && CH2.maxSpeed() == 905 && CH3.maxSpeed() == 906);
+    CHECK(longMove("0,", 100, "1,1", 1395) > 13000);
+    CHECK(send("5") == "ERR: line cut, send it again\r\n" && mode == 3);
+    CHECK(longMove("0,", 100, "", 0) > 13000 && Serial.out.find("line cut") == Serial.out.rfind("line cut")); // said once
+    CHECK(send("1,15") == "ERR: line cut, send it again\r\n" && mode == 3);
+    CHECK(send("1,15").substr(0, 5) == "1, 15" && mode == 1);
+    send("OFF");
+    CHECK(longMove("1,1OFF", 100, "", 0) < 6200 && printed("OK: off"));
+    run(1); // "Please select only one mode"
+    CHECK(send("1,15") == "ERR: line cut, send it again\r\n" && mode == 0);
+    CHECK(longMove("1,15\n1,15\n1,1OFF", 100, "\n", 610) < 6200 && printed("OK: off") && !printed("ERR"));
     run(3);
     CHECK(mode == 0 && !moving() && !printed("1, 15"));
+    send("");
+    CHECK(longMove("0,2,907,50,200\r\n\r", 100, "0,2,908,50,200\r\n", 700) > 13000); // nor is a line end cut
+    run(2);
+    CHECK(!printed("ERR") && CH2.maxSpeed() == 908);
     CHECK(longMove("0,2,903,50,200\n", 100, "0,2,904,50,200\n", 700) > 13000); // whole lines are not cut
     run(2);
     CHECK(!printed("ERR") && CH2.maxSpeed() == 904);
