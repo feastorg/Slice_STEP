@@ -145,6 +145,46 @@ int main()
     send("2,15,1000,200,-150,50");
     CHECK(moving());
 
+    // After DC mode a move starts from standstill: not one step the wrong way,
+    // even to the target of the move before.
+    send("9");
+    for (AccelStepper *m : {&CH1, &CH2, &CH3, &CH4})
+        m->setCurrentPosition(0);
+    send("0,1,1000,30000,200");
+    send("2,8,20,0,0,0");
+    run(1000);
+    send("1,8"); // upwards, away from 20
+    run(500);
+    long most = CH1.currentPosition();
+    send("2,8,20,0,0,0");
+    for (int i = 0; i < 50; i++)
+    {
+        run(1);
+        CHECK(CH1.currentPosition() <= most);
+    }
+    run(2000);
+    CHECK(CH1.currentPosition() == 20 && !moving());
+    send("0,1,1000,30000,-200");
+    send("1,8"); // downwards, away from 20
+    run(50);
+    most = CH1.currentPosition();
+    CHECK(most < 20);
+    Serial.in = "3,8,20,0,0,0\n";
+    pollSerial();
+    CHECK(CH1.speed() == 0 && CH1.distanceToGo() == 0);
+    send("9");
+    // A stop ends the move of each motor.
+    send("2,15,900,-900,900,-900");
+    CHECK(moving());
+    send("9");
+    for (AccelStepper *m : {&CH1, &CH2, &CH3, &CH4})
+        CHECK(m->distanceToGo() == 0 && m->speed() == 0);
+    inputSteps1 = inputSteps2 = inputSteps3 = inputSteps4 = 5;
+    stopMotors();
+    CHECK(!inputSteps1 && !inputSteps2 && !inputSteps3 && !inputSteps4);
+    send("0,1,300,2000,-300");
+    send("2,15,1000,200,-150,50");
+
     // Anything else is refused and changes nothing.
     for (const char *bad : {"x", "2", "2,15", "2,15,1,2,3", "3,15,1,2,3", "3,15", "1", "0,1,900,50", "2,15,1,2,3,4,5", "2,15,1,2,3,4x",
                             "2,15,,2,3,4", "1,-1", "1,16", "1,256", "2,16,1,2,3,4", "3,-1,1,2,3,4", "0,1,0,2000,300",
