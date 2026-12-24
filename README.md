@@ -37,7 +37,9 @@ equal).
 J2 takes 0-5 V signals only, **no 24 V sensors**: 24 V puts 0.36 W into a 0.25 W
 resistor (R11-R14), whose limit is reached at about 20.9 V. The zeners already
 leak near 5 V, so the top of the range reads a few tenths of a volt low. J2 has
-no ground and no +5V: take the sensors' return to J6 pin 2.
+no ground and no +5V: take the sensors' return to J6 pin 2. With the motors on J6 the
+inputs then read low, by 3 to 6 counts (15 to 30 mV) at 3 A: the motor current lifts the
+Nano's ground above that pin (calculated).
 
 ## Nano pin map
 
@@ -122,6 +124,11 @@ at least 8.2 V on the motor supply:
    formula: check yours.
 2. **Never connect or disconnect a motor while the driver is powered.** That can
    destroy the driver.
+
+**If one motor stays dead,** look for a motor lead that touches ground. An A4988 that sees such a
+short switches off and stays off, without a message, until its logic supply is removed (data sheet,
+page 9). Switching J6 or the e-stop does not clear it. Remove the short, then switch the
+Loaf off and unplug the Nano's USB, which also feeds that supply.
 
 ## Ratings
 
