@@ -1,0 +1,321 @@
+// The serial commands: what is refused, and a full receive buffer, which stops
+// the motors, the e-stop on D2, and the watchdog.
+#include <Arduino.h>
+#include "check.h"
+
+// The Arduino builder declares a sketch's functions; these are used before
+// they are defined.
+void receiveEvent(int);
+void requestEvent();
+void config(int, int, int, int);
+void DCMode(byte);
+void ServoMode(byte, int, int, int, int);
+void StepMode(byte, int, int, int, int);
+void pollOverrun();
+void pollStale();
+void pollEstop();
+void estopISR();
+void pollSerial();
+void handleLine();
+void stopMotors();
+#include "../../STEP.ino"
+
+// The board's pins for motors 1 to 4 (README, Nano pin map).
+static const int step[4] = {6, 7, 9, 11}, dir[4] = {13, 8, 10, 12};
+
+static void run(int ms)
+{
+    while (ms--)
+    {
+        hostMs++;
+        loop();
+    }
+}
+static std::string send(const std::string &s)
+{
+    Serial.out.clear();
+    Serial.in += s + "\n";
+    run(1);
+    return Serial.out;
+}
+static bool printed(const char *s) { return Serial.out.find(s) != std::string::npos; }
+// Steps taken in this many milliseconds, by all four motors, in both directions.
+static long stepsIn(int ms)
+{
+    AccelStepper *const m[4] = {&CH1, &CH2, &CH3, &CH4};
+    long n = 0;
+    while (ms--)
+    {
+        long before[4];
+        for (int i = 0; i < 4; i++)
+            before[i] = m[i]->currentPosition();
+        run(1);
+        for (int i = 0; i < 4; i++)
+            n += labs(m[i]->currentPosition() - before[i]);
+    }
+    return n;
+}
+static bool moving() { return stepsIn(300) > 0; }
+// Fills the buffer after the fourth step of a StepMode move.
+static void overrun(const char *line)
+{
+    Serial.in = line;
+    Serial.in += std::string(63 - Serial.in.size(), '\n');
+}
+
+static int disables;
+static void onDisable()
+{
+    disables++;
+    CHECK(!hostWdtOn && hostMode[2] == -1); // off, and before anything else in setup()
+}
+
+int main()
+{
+    hostOnWdtDisable = onDisable;
+    // The e-stop held at power-up: no internal pull-up, and nothing moves.
+    hostMsStep = 1;
+    setup();
+    hostMsStep = 0;
+    CHECK(disables == 1 && MCUSR == 0);
+    CHECK(hostWdtOn && hostWdtTimeout == WDTO_250MS && hostWdtResets == 0);
+    CHECK(printed("\r\nSTEP ready. Reset: watchdog. Motors stopped, positions 0\r\n"));
+    run(3);
+    CHECK(hostWdtResets == 3);
+    CHECK(hostMode[2] == INPUT);
+    CHECK(printed("ERR: ESTOP, motors stopped\r\n"));
+    for (const char *move : {"1,15", "2,15,50,50,50,50", "3,15,5,5,5,5"})
+        CHECK(send(move).substr(0, 12) == "ERR: ESTOP\r\n");
+    CHECK(send("0,1,900,50,200").substr(0, 23) == "0, 1, 900, 50, 200, 0\r\n"); // moves nothing
+    hostLevel[2] = HIGH;
+    run(30);
+    CHECK(!moving());
+
+    // Each motor steps on its own pins and no other.
+    for (int m = 0; m < 4; m++)
+    {
+        CHECK(hostMode[step[m]] == OUTPUT && hostMode[dir[m]] == OUTPUT);
+        hostSteps[step[0]] = hostSteps[step[1]] = hostSteps[step[2]] = hostSteps[step[3]] = 0;
+        for (int d : dir)
+            hostLevel[d] = 7;
+        send("1," + std::to_string(8 >> m)); // bit 3 of the mask is motor 1
+        run(100);
+        for (int k = 0; k < 4; k++)
+            CHECK((hostSteps[step[k]] > 0) == (k == m) && (hostLevel[dir[k]] == HIGH) == (k == m));
+    }
+    send("9");
+    CHECK(!moving());
+
+    // Each command, with the reply it has always had.
+    CHECK(send("0,2,800,40,-150").substr(0, 24) == "0, 2, 800, 40, -150, 0\r\n");
+    CHECK(!moving()); // setting a motor up does not run it
+    CHECK(send("1,4").substr(0, 3) == "1, ");
+    long at = CH2.currentPosition();
+    CHECK(moving() && CH2.currentPosition() < at && CH2.maxSpeed() == 800);
+    send("0,2,800,40,150"); // while it runs
+    run(1);
+    at = CH2.currentPosition();
+    CHECK(moving() && CH2.currentPosition() > at);
+    send("9");
+
+    // A move stops at its position, also for a motor that command 0 has set up,
+    // before the move, during it or after it.
+    for (AccelStepper *m : {&CH1, &CH2, &CH3, &CH4})
+        m->setCurrentPosition(0);
+    send("0,1,300,2000,300");
+    CHECK(send("2, 15, 60, 40, -50, 0\r").substr(0, 24) == "2, 15, 60, 40, -50, 0\r\n");
+    run(3000);
+    CHECK(CH1.currentPosition() == 60 && CH2.currentPosition() == 40 && CH3.currentPosition() == -50 && CH4.currentPosition() == 0);
+    send("0,1,300,2000,300");
+    CHECK(!moving() && CH1.currentPosition() == 60);
+    send("2,15,200,40,-50,0");
+    run(100);
+    send("0,1,300,2000,-300");
+    run(3000);
+    CHECK(CH1.currentPosition() == 200 && !moving());
+    // Out of DC mode too, and back into it at the speed command 0 set.
+    send("1,8");
+    run(500);
+    CHECK(CH1.currentPosition() < 200);
+    send("2,15,200,40,-50,0");
+    run(5000);
+    CHECK(CH1.currentPosition() == 200 && !moving());
+    send("1,8");
+    CHECK(moving());
+    send("2,15,1000,200,-150,50");
+    CHECK(moving());
+
+    // After DC mode a move starts from standstill: not one step the wrong way,
+    // even to the target of the move before.
+    send("9");
+    for (AccelStepper *m : {&CH1, &CH2, &CH3, &CH4})
+        m->setCurrentPosition(0);
+    send("0,1,1000,30000,200");
+    send("2,8,20,0,0,0");
+    run(1000);
+    send("1,8"); // upwards, away from 20
+    run(500);
+    long most = CH1.currentPosition();
+    send("2,8,20,0,0,0");
+    for (int i = 0; i < 50; i++)
+    {
+        run(1);
+        CHECK(CH1.currentPosition() <= most);
+    }
+    run(2000);
+    CHECK(CH1.currentPosition() == 20 && !moving());
+    send("0,1,1000,30000,-200");
+    send("1,8"); // downwards, away from 20
+    run(50);
+    most = CH1.currentPosition();
+    CHECK(most < 20);
+    Serial.in = "3,8,20,0,0,0\n";
+    pollSerial();
+    CHECK(CH1.speed() == 0 && CH1.distanceToGo() == 0);
+    send("9");
+    // A stop ends the move of each motor.
+    send("2,15,900,-900,900,-900");
+    CHECK(moving());
+    send("9");
+    for (AccelStepper *m : {&CH1, &CH2, &CH3, &CH4})
+        CHECK(m->distanceToGo() == 0 && m->speed() == 0);
+    inputSteps1 = inputSteps2 = inputSteps3 = inputSteps4 = 5;
+    stopMotors();
+    CHECK(!inputSteps1 && !inputSteps2 && !inputSteps3 && !inputSteps4);
+    send("0,1,300,2000,-300");
+    send("2,15,1000,200,-150,50");
+
+    // Anything else is refused and changes nothing.
+    for (const char *bad : {"x", "2", "2,15", "2,15,1,2,3", "3,15,1,2,3", "3,15", "1", "0,1,900,50", "2,15,1,2,3,4,5", "2,15,1,2,3,4x",
+                            "2,15,,2,3,4", "1,-1", "1,16", "1,256", "2,16,1,2,3,4", "3,-1,1,2,3,4", "0,1,0,2000,300",
+                            "0,1,300,0,300", "0,1,-300,2000,300", "0,0,300,2000,300", "0,5,300,2000,300", "2,15,1,2,3,40000", "2,15,1.5,2,3,4", ",", "1,15,"})
+        CHECK(send(bad).substr(0, 4) == "ERR:");
+    CHECK(send(std::string(60, '1')).substr(0, 22) == "ERR: line too long\r\n");
+    CHECK(send(std::string("9\0", 2)) == "ERR: line too long\r\n"); // a zero byte does not end a line
+    CHECK(mode == 2 && pos1 == 1000 && pos4 == 50 && moving());
+    // Another number is no mode, which stops the motors.
+    CHECK(send("257").substr(0, 5) == "257, ");
+    CHECK(!moving());
+
+    // Two commands at once are both taken, one per pass.
+    Serial.in = "2,15,3000,0,0,0\n2,15,4000,0,0,0\n";
+    run(1);
+    CHECK(pos1 == 3000);
+    run(1);
+    CHECK(pos1 == 4000 && moving());
+
+    // 62 bytes waiting are safe. 63 fill the buffer, so bytes may be lost: the
+    // motors stop, and nothing in hand or waiting is used.
+    Serial.in = std::string(62, '\n');
+    run(63);
+    CHECK(moving());
+    Serial.in = "2,15,9"; // half a line in hand
+    run(1);
+    Serial.out.clear();
+    overrun("2,15,5000,0,0,0\n");
+    CHECK(stepsIn(1) == 0);
+    CHECK(printed("ERR: OVERRUN, motors stopped\r\n"));
+    CHECK(CH1.distanceToGo() == 0 && CH1.speed() == 0);
+    // Nothing is taken until the line has been idle for 100 ms.
+    for (int i = 0; i < 6; i++)
+    {
+        Serial.in = "2,15,5000,0,0,0\n";
+        CHECK(stepsIn(99) == 0);
+    }
+    CHECK(pos1 == 4000);
+    run(2);
+    CHECK(send("00,0,0,0").substr(0, 4) == "ERR:"); // the rest of the half line
+    CHECK(pos1 == 4000);
+    send("2,15,5000,0,0,0");
+    CHECK(moving());
+
+    // StepMode reads no commands until its move ends, but a full buffer stops
+    // it.
+    send("9");
+    CH1.setCurrentPosition(0);
+    send("0,1,1000,30000,200"); // fast enough for a step every 10 ms
+    run(50);
+    send("3,8,20,0,0,0");
+    CHECK(CH1.currentPosition() == 20 && !moving());
+    CH1.setCurrentPosition(0);
+    Serial.out.clear();
+    Serial.in = "3,8,1000,0,0,0\n";
+    pollSerial();
+    overrun("3,8,3000,0,0,0\n");
+    const unsigned long started = hostMs;
+    const int resets = hostWdtResets;
+    StepMode(motorMask, inputSteps1, inputSteps2, inputSteps3, inputSteps4);
+    CHECK(hostWdtResets > resets); // it runs inside the move too
+    CHECK(hostMs - started < 100); // 1000 steps take 10 s
+    CHECK(CH1.currentPosition() == 0 && inputSteps1 == 0);
+    CHECK(printed("ERR: OVERRUN"));
+    run(200);
+    CHECK(CH1.currentPosition() == 0);
+
+    // One LOW sample of the e-stop stops the motors in each mode, and release
+    // starts nothing.
+    for (const char *move : {"1,15", "2,15,9000,9000,-9000,9000"})
+    {
+        CHECK(send(move)[0] == move[0] && moving());
+        Serial.out.clear();
+        hostLevel[2] = LOW;
+        CHECK(stepsIn(1) == 0 && printed("ERR: ESTOP, motors stopped\r\n"));
+        CHECK(send(move).substr(0, 12) == "ERR: ESTOP\r\n");
+        hostLevel[2] = HIGH;
+        run(10);
+        CHECK(send(move).substr(0, 12) == "ERR: ESTOP\r\n"); // inside the 25 ms release debounce
+        run(30);
+        CHECK(!moving());
+    }
+    // A stop shorter than a loop pass is caught by the interrupt.
+    send("1,15");
+    CHECK(moving());
+    Serial.out.clear();
+    hostIsr();
+    CHECK(!moving() && printed("ERR: ESTOP, motors stopped\r\n"));
+    Serial.out.clear();
+    hostIsr();
+    const unsigned long shortStop = hostMs;
+    StepMode(15, 1000, 1000, 1000, 1000);
+    CHECK(hostMs - shortStop < 100 && printed("ERR: ESTOP, motors stopped\r\n"));
+    run(100);
+
+    Serial.out.clear();
+    hostLevel[2] = LOW;
+    const unsigned long pressed = hostMs;
+    StepMode(15, 1000, 1000, 1000, 1000);
+    CHECK(hostMs - pressed < 100 && printed("ERR: ESTOP, motors stopped\r\n"));
+    hostLevel[2] = HIGH;
+    run(100);
+
+    // A line that was begun before a stop, or during one, does not run after it.
+    // One begun after the release does.
+    struct { const char *before, *during, *after; } split[] = {{"1,", "", "15\n"}, {"", "1,", "15\n"}, {"1,15", "", "\n"}};
+    for (const auto &l : split)
+    {
+        send("1,15");
+        CHECK(moving());
+        Serial.in = l.before;
+        run(1);
+        hostLevel[2] = LOW;
+        run(50);
+        Serial.in = l.during;
+        run(1);
+        hostLevel[2] = HIGH;
+        run(100);
+        Serial.out.clear();
+        Serial.in = l.after;
+        CHECK(!moving() && printed("ERR: STALE, send it again\r\n"));
+        CHECK(send("1,15").substr(0, 5) == "1, 15" && moving());
+    }
+    // Bytes that still waited in the receive buffer when the stop ended.
+    hostLevel[2] = LOW;
+    run(1);
+    hostLevel[2] = HIGH;
+    run(25);
+    Serial.in = "1,15\n1,1"; // unread when the pass begins that sees the release
+    run(1);
+    Serial.in += "5\n";
+    CHECK(!moving());
+    return checkReport("test_serial");
+}
