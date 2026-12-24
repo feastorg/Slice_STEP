@@ -2,6 +2,7 @@
 #include <AccelStepper.h>
 #include <Wire.h>
 #include <SPI.h>
+#include <bsc_parse.h>
 
 #define I2C_ADR 20 //Set this however you want
 
@@ -76,16 +77,16 @@ AccelStepper CH2(motorInterfaceType, stepPin2, dirPin2);
 AccelStepper CH3(motorInterfaceType, stepPin3, dirPin3);
 AccelStepper CH4(motorInterfaceType, stepPin4, dirPin4);
 
-String inputString = "";         // a String to hold incoming data
-boolean stringComplete = false;  // whether the string is complete
+const unsigned long RX_IDLE_MS = 100;
+char line[50];           // the serial line in hand
+byte lineLen = 0;        // stops at sizeof line, which marks a line too long
+bool rxOverrun = false;  // dropping input until the line is idle
 
 void setup() {
 
   Wire.begin(I2C_ADR);            // join i2c bus with address #8
   Wire.onReceive(receiveEvent); // register event
   Wire.onRequest(requestEvent);   // register event
-
-  inputString.reserve(50);
 
   Serial.begin(115200);
 
@@ -101,6 +102,11 @@ void setup() {
 }
 
 void loop() {
+
+  pollOverrun();
+  if (!rxOverrun) {
+    pollSerial();
+  }
 
   // rerun config constantly in case values change
   config(motornum, mtrMaxSpeed, Accel, mtrSpeed);
@@ -124,12 +130,6 @@ void loop() {
       //do nothing
       Serial.println("Please select only one mode");
       break;
-  }
-
-  if (stringComplete) {
-    // clear the string:
-    inputString = "";
-    stringComplete = false;
   }
 
 }
@@ -225,6 +225,10 @@ void StepMode(byte useMask, int steps1, int steps2, int steps3, int steps4){
   
   //loop through max steps, only step when activated or below required steps
   for(int i=0; i<maxSteps; i++){
+    pollOverrun(); //this loop can take minutes, and no command is read in it
+    if(rxOverrun){
+      return;
+    }
     if(bitRead(useMask, 3) && (i<steps1)){
       CH1.run();
     }
@@ -293,7 +297,6 @@ void receiveEvent(int howMany) {
     }
     ByteCount++;
   }
-  stringComplete = true;
 
 }
 
@@ -326,70 +329,154 @@ void requestEvent() {
   }
 }
 
-void serialEvent() {
-  while (Serial.available()) {
-    // get the new byte:
-    char inChar = (char)Serial.read();
-    // add it to the inputString:
-    inputString += inChar;
-    // if the incoming character is a newline, set a flag so the main loop can
-    // do something about it:
-    if (inChar == '\n') {
-      stringComplete = true;
+// Stops all four motors at once and drops their targets. The drivers stay
+// enabled and hold position: only the e-stop line switches ~ENABLE.
+void stopMotors() {
+  mode = 0;
+  CH1.setCurrentPosition(CH1.currentPosition()); //also sets the speed to 0
+  CH2.setCurrentPosition(CH2.currentPosition());
+  CH3.setCurrentPosition(CH3.currentPosition());
+  CH4.setCurrentPosition(CH4.currentPosition());
+  inputSteps1 = 0;
+  inputSteps2 = 0;
+  inputSteps3 = 0;
+  inputSteps4 = 0;
+}
 
-
-      int result = sscanf(inputString.c_str(), "%d,%d,%d,%d,%d,%d", &Command, &arg1, &arg2, &arg3, &arg4, &arg5);
-
-      Serial.print(Command);
-      Serial.print(", ");
-      Serial.print(arg1);
-      Serial.print(", ");
-      Serial.print(arg2);
-      Serial.print(", ");
-      Serial.print(arg3);
-      Serial.print(", ");
-      Serial.print(arg4);
-      Serial.print(", ");
-      Serial.println(arg5);
-
-      switch(Command){
-
-        //disperse gathered variables according to command issued
-        case 0: //set-up command
-          motornum = arg1;
-          mtrMaxSpeed = arg2;
-          Accel = arg3;
-          mtrSpeed = arg4;
-          break;
-          
-        case 1: //DC Mode command
-          mode = Command;
-          motorMask = arg1;
-          break;
-
-        case 2: //Servo Mode command
-          mode = Command;
-          motorMask = arg1;
-          pos1 = arg2;
-          pos2 = arg3;
-          pos3 = arg4;
-          pos4 = arg5;
-          break;
-
-        case 3: //Single step command
-          mode = Command;
-          motorMask = arg1;
-          inputSteps1 = arg2;
-          inputSteps2 = arg3;
-          inputSteps3 = arg4;
-          inputSteps4 = arg5;
-          break;
-
-        default:
-          mode = Command;
-          Serial.println("oopsie poopsie, that's not a command, silly");
-          
-      }
+// A full receive buffer may have lost bytes, and what is left can join up into
+// a command that was never sent, such as a longer move. So nothing from before
+// the line has been idle for RX_IDLE_MS is used. The lost bytes may have been
+// a stop, so the motors stop until a new mode command. The core gives no sign
+// of a loss, but the buffer stays full until it is read, so this runs every
+// pass, and in StepMode's loop.
+void pollOverrun() {
+  static unsigned long lastRx = 0;
+  if (!rxOverrun) {
+    if (Serial.available() < SERIAL_RX_BUFFER_SIZE - 1) {
+      return;
     }
+    rxOverrun = true;
+    lineLen = 0;
+    stopMotors();
+    Serial.println(F("ERR: OVERRUN, motors stopped"));
+    lastRx = millis();
+  }
+  while (Serial.available()) {
+    Serial.read();
+    lastRx = millis();
+  }
+  if (millis() - lastRx >= RX_IDLE_MS) {
+    rxOverrun = false;
+  }
+}
+
+// At most one line per loop pass.
+void pollSerial() {
+  while (Serial.available()) {
+    char inChar = (char)Serial.read();
+    if (inChar == '\r') {
+      continue;
+    }
+    if (inChar != '\n') {
+      if (lineLen < sizeof line) {
+        line[lineLen++] = inChar;
+      }
+      continue;
+    }
+    bool fits = lineLen < sizeof line;
+    if (fits) {
+      line[lineLen] = '\0';
+    }
+    lineLen = 0;
+    if (!fits) {
+      Serial.println(F("ERR: line too long"));
+    }
+    else if (line[0]) {
+      handleLine();
+    }
+    return;
+  }
+}
+
+// "<command>,<arg1>,...", up to five arguments, whole numbers. A command needs
+// all the arguments it uses; the rest may be left out. Anything else is
+// refused and changes nothing.
+void handleLine() {
+  long v[6];
+  byte n = 0;
+  bool ok = true;
+  char *rest = line;
+  while (rest && ok) {
+    char *field = rest;
+    rest = strchr(field, ',');
+    if (rest) {
+      *rest++ = '\0';
+    }
+    while (*field == ' ') {
+      field++;
+    }
+    ok = n < 6 && bsc::parseLong(field, -32768, 32767, &v[n]);
+    n++;
+  }
+  const byte needs[4] = {5, 2, 6, 6}; //fields used by commands 0 to 3
+  if (!ok || (v[0] >= 0 && v[0] <= 3 && n < needs[v[0]])) {
+    Serial.println(F("ERR: want whole numbers: 0,motor,max speed,accel,speed | 1,mask | 2 or 3,mask,m1,m2,m3,m4"));
+    return;
+  }
+
+  int *const args[6] = {&Command, &arg1, &arg2, &arg3, &arg4, &arg5};
+  for (byte i = 0; i < n; i++) {
+    *args[i] = v[i];
+  }
+
+  Serial.print(Command);
+  Serial.print(", ");
+  Serial.print(arg1);
+  Serial.print(", ");
+  Serial.print(arg2);
+  Serial.print(", ");
+  Serial.print(arg3);
+  Serial.print(", ");
+  Serial.print(arg4);
+  Serial.print(", ");
+  Serial.println(arg5);
+
+  switch(Command){
+
+    //disperse gathered variables according to command issued
+    case 0: //set-up command
+      motornum = arg1;
+      mtrMaxSpeed = arg2;
+      Accel = arg3;
+      mtrSpeed = arg4;
+      break;
+
+    case 1: //DC Mode command
+      mode = Command;
+      motorMask = arg1;
+      break;
+
+    case 2: //Servo Mode command
+      mode = Command;
+      motorMask = arg1;
+      pos1 = arg2;
+      pos2 = arg3;
+      pos3 = arg4;
+      pos4 = arg5;
+      break;
+
+    case 3: //Single step command
+      mode = Command;
+      motorMask = arg1;
+      inputSteps1 = arg2;
+      inputSteps2 = arg3;
+      inputSteps3 = arg4;
+      inputSteps4 = arg5;
+      break;
+
+    default:
+      mode = 0; //none, so the motors stop
+      Serial.println("oopsie poopsie, that's not a command, silly");
+
   }
 }

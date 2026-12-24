@@ -147,8 +147,32 @@ blocks at 10.0 mm (TE drawing 282834 rev D); none of these has a 3D model.
 ## Use
 
 Firmware: [`firmware/STEP.ino`](firmware/STEP.ino), using AccelStepper,
-I2C address 20. It does not read the E-stop on D2 yet; the hardware gate
-above disables the drivers regardless. When it does, it reads D2 with no
+I2C address 20. Build it with `pio run` in `firmware/`; `make -C test/host` there
+runs its host tests, after `pio pkg install`. It does not read the E-stop on D2
+yet; the hardware gate above disables the drivers regardless. When it does, it reads D2 with no
 internal pull-up, as
 [Slice firmware](https://github.com/feastorg/bread-infra/blob/main/spec/slice/firmware.md#e-stop-input)
 requires of a G3 board.
+
+It takes one command per line on serial, 115200 baud, as whole numbers separated
+by commas. Bits 3 to 0 of the mask are motors 1 to 4, so 15 is all four.
+
+| Command | Does |
+| --- | --- |
+| `0,<motor>,<max speed>,<acceleration>,<speed>` | Set one motor up, in steps/s and steps/s² |
+| `1,<mask>` | Run at the set speed |
+| `2,<mask>,<m1>,<m2>,<m3>,<m4>` | Move to these positions, in steps |
+| `3,<mask>,<m1>,<m2>,<m3>,<m4>` | Move once; no command is read until it ends |
+| any other number | Stop |
+
+The sketch repeats the numbers back. A line that is malformed or lacks an argument
+answers `ERR` and changes nothing.
+
+Wait for each reply before the next command, otherwise bytes are lost: the
+receive buffer holds 63. When it has been full, the sketch stops all four motors
+at once, also in a `3` move, prints
+`ERR: OVERRUN, motors stopped`, and drops everything it receives until the line has
+been idle for 100 ms. The lost bytes may have been a stop, and what is left can
+join up into a move that was never sent. The drivers stay enabled and hold their
+position: the Nano cannot switch them, only the E-stop can. A motor stopped at
+speed can slip, so its position is then unknown.
