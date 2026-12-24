@@ -16,6 +16,9 @@ void pollSerial();
 void handleLine();
 #include "../../STEP.ino"
 
+// The board's pins for motors 1 to 4 (README, Nano pin map).
+static const int step[4] = {6, 7, 9, 11}, dir[4] = {13, 8, 10, 12};
+
 static void run(int ms)
 {
     while (ms--)
@@ -65,8 +68,7 @@ int main()
     run(5);
     CHECK(!moving());
 
-    // The board's pins: STEP on D13, D7, D9 and D11, DIR on D6, D8, D10 and D12.
-    const int step[4] = {13, 7, 9, 11}, dir[4] = {6, 8, 10, 12};
+    // Each motor steps on its own pins and no other.
     for (int m = 0; m < 4; m++)
     {
         CHECK(hostMode[step[m]] == OUTPUT && hostMode[dir[m]] == OUTPUT);
