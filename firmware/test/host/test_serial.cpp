@@ -317,5 +317,20 @@ int main()
     run(1);
     Serial.in += "5\n";
     CHECK(!moving());
+
+    // A stop that ends while bytes are still being dropped does not make the
+    // first line after them an old one.
+    Serial.in = std::string(63, 'x');
+    hostLevel[2] = LOW;
+    run(50);
+    hostLevel[2] = HIGH;
+    for (int i = 0; i < 60; i++)
+    {
+        Serial.in += "1,15\n";
+        run(1);
+    }
+    run(150);
+    CHECK(!moving());
+    CHECK(send("1,15").substr(0, 5) == "1, 15" && moving());
     return checkReport("test_serial");
 }

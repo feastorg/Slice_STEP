@@ -441,7 +441,6 @@ void pollOverrun() {
     }
     rxOverrun = true;
     lineLen = 0;
-    rxOld = 0;
     rxStale = false;
     stopMotors();
     Serial.println(F("ERR: OVERRUN, motors stopped"));
@@ -453,6 +452,7 @@ void pollOverrun() {
   }
   if (millis() - lastRx >= RX_IDLE_MS) {
     rxOverrun = false;
+    rxOld = 0; // those were dropped with the rest
   }
 }
 
