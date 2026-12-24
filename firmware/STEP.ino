@@ -133,7 +133,7 @@ void setup() {
   Serial.print(F("STEP ready. Reset: "));
   Serial.print(resetCause(resetFlags));
   Serial.println(F(". Motors stopped, positions 0"));
-  // the longest time between two wdt_reset() is PASSN ms in simulation
+  // the longest time between two wdt_reset() is 14.7 ms in simulation
   wdt_enable(WDTO_250MS);
 }
 
