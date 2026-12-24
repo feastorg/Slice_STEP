@@ -2,6 +2,7 @@
 #include <AccelStepper.h>
 #include <Wire.h>
 #include <SPI.h>
+#include <avr/wdt.h>
 #include <bread_slice_core.h>
 #include <bsc_parse.h>
 
@@ -89,8 +90,23 @@ char line[50];           // the serial line in hand
 byte lineLen = 0;        // stops at sizeof line, which marks a line too long
 bool rxOverrun = false;  // dropping input until the line is idle
 
+// What reset the Nano, from the flags in MCUSR. optiboot clears them before the
+// sketch starts, so behind it this is usually "unknown".
+const __FlashStringHelper *resetCause(uint8_t flags) {
+  if (flags & _BV(WDRF)) return F("watchdog");
+  if (flags & _BV(PORF)) return F("power-on");
+  if (flags & _BV(BORF)) return F("brown-out");
+  if (flags & _BV(EXTRF)) return F("reset pin");
+  return F("unknown");
+}
+
 void setup() {
 
+  // The flag of a watchdog reset keeps the watchdog on, at 16 ms, whatever
+  // wdt_disable() does. Without a bootloader nothing else clears it.
+  const uint8_t resetFlags = MCUSR;
+  MCUSR = 0;
+  wdt_disable();
   estop.begin();
 
   Wire.begin(I2C_ADR);            // join i2c bus with address #8
@@ -108,10 +124,19 @@ void setup() {
   config(2, 1000, 50, 200); //put some default parameters here
   config(3, 1000, 50, 200); //put some default parameters here
   config(4, 1000, 50, 200); //put some default parameters here
+
+  // on a line of its own even if a reset cut one short
+  Serial.println();
+  Serial.print(F("STEP ready. Reset: "));
+  Serial.print(resetCause(resetFlags));
+  Serial.println(F(". Motors stopped, positions 0"));
+  // the longest time between two wdt_reset() is 11.2 ms in simulation
+  wdt_enable(WDTO_250MS);
 }
 
 void loop() {
 
+  wdt_reset();
   onEstop(estop.poll(millis()));
   pollOverrun();
   if (!rxOverrun) {
@@ -243,6 +268,7 @@ void StepMode(byte useMask, int steps1, int steps2, int steps3, int steps4){
   //loop through max steps, only step when activated or below required steps
   for(int i=0; i<maxSteps; i++){
     //this loop can take minutes, and no command is read in it
+    wdt_reset();
     onEstop(estop.poll(millis()));
     pollOverrun();
     if(estop.asserted() || rxOverrun){

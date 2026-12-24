@@ -160,6 +160,15 @@ Firmware: [`firmware/STEP.ino`](firmware/STEP.ino), using AccelStepper,
 I2C address 20. Build it with `pio run` in `firmware/`; `make -C test/host` there
 runs its host tests, after `pio pkg install`.
 
+Watchdog: a 250 ms hardware watchdog resets the Nano if the loop hangs; a long `3`
+move does not set it off. The motors stop, and a reset loses the setup from `0` and
+the position count, which starts at 0 where the motors stand. After each start the
+sketch prints `STEP ready.` and what reset the Nano, for example `Reset: watchdog.`; optiboot hides
+that from the sketch, and it then usually says `unknown`. Recovery works with the
+"New Bootloader" (optiboot) and with no bootloader. With the old one (ATmegaBOOT) the
+Nano may keep resetting before it reaches the sketch, until its power is cycled: I
+read that in the bootloader's source and have not tested it.
+
 E-stop: the sketch reads D2 on every loop pass, also during a `3` move, with no
 internal pull-up. While D2 is LOW nothing steps, and `1`, `2` and `3` answer
 `ERR: ESTOP`. The hardware disables the drivers by itself and enables them again on

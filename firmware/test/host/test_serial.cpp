@@ -1,5 +1,5 @@
 // The serial commands: what is refused, and a full receive buffer, which stops
-// the motors, and the e-stop on D2.
+// the motors, the e-stop on D2, and the watchdog.
 #include <Arduino.h>
 #include "check.h"
 
@@ -60,12 +60,25 @@ static void overrun(const char *line)
     Serial.in += std::string(63 - Serial.in.size(), '\n');
 }
 
+static int disables;
+static void onDisable()
+{
+    disables++;
+    CHECK(!hostWdtOn && hostMode[2] == -1); // off, and before anything else in setup()
+}
+
 int main()
 {
+    hostOnWdtDisable = onDisable;
     // The e-stop held at power-up: no internal pull-up, and nothing moves.
     hostMsStep = 1;
     setup();
     hostMsStep = 0;
+    CHECK(disables == 1 && MCUSR == 0);
+    CHECK(hostWdtOn && hostWdtTimeout == WDTO_250MS && hostWdtResets == 0);
+    CHECK(printed("\r\nSTEP ready. Reset: watchdog. Motors stopped, positions 0\r\n"));
+    run(3);
+    CHECK(hostWdtResets == 3);
     CHECK(hostMode[2] == INPUT);
     CHECK(printed("ERR: ESTOP, motors stopped\r\n"));
     for (const char *move : {"1,15", "2,15,50,50,50,50", "3,15,5,5,5,5"})
@@ -185,7 +198,9 @@ int main()
     pollSerial();
     overrun("3,8,3000,0,0,0\n");
     const unsigned long started = hostMs;
+    const int resets = hostWdtResets;
     StepMode(motorMask, inputSteps1, inputSteps2, inputSteps3, inputSteps4);
+    CHECK(hostWdtResets > resets); // it runs inside the move too
     CHECK(hostMs - started < 100); // 1000 steps take 10 s
     CHECK(CH1.currentPosition() == 0 && inputSteps1 == 0);
     CHECK(printed("ERR: OVERRUN"));
