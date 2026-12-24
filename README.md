@@ -125,6 +125,13 @@ Figures from Panasonic's ZA series catalogue (01-Sep-25):
 
 ### Driver carriers and heatsinks
 
+R15-R18 (10k) pull each socket's RESET and SLEEP pins, which are tied
+together, up to +5V. An A4988 has no pull-up of its own there and a DRV8825
+pulls both down, so without them a carrier that fits no pull-up could leave
+its motor dead. The pins sit at 4.6 V or more with an A4988 (it needs 3.5 V)
+and at about 4.5 V with a DRV8825 (it needs 2.2 V). A carrier's own pull-up
+to VDD, as on Pololu's #1182, does no harm: its VDD is the same +5V.
+
 Each Pololu A4988 carrier (#1182) plugs into two 1x08 2.54 mm female
 headers, 8.5 mm tall (Sullins PPTC081LFBN-RC or equal). Above the board,
 from Pololu's dimension drawing (md09b, 15 Dec 2015): 8.5 mm socket,
@@ -152,8 +159,7 @@ blocks at 10.0 mm (TE drawing 282834 rev D); none of these has a 3D model.
   hand parts; a break-off tab sits partly in front of D1.
 - Tested: no bench records yet.
 - Known issues: the core v1 follow-up issue (open items from this
-  round: part numbers, the carriers' RESET pins, the J5 +12V run width,
-  firmware E-stop).
+  round: the J5 +12V run width, firmware E-stop and status LED).
 
 ## Use
 
