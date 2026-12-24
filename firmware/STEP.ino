@@ -19,8 +19,8 @@ FLOATUNION_t RX_P3;
 FLOATUNION_t RX_P4;
 
 // Define pin connections
-const int dirPin1 = 6;
-const int stepPin1 = 13; // D13 since the core v1 board; D5 drives the status LED
+const int dirPin1 = 13; // D13: the boot loader flashes it, so it must not be a STEP pin
+const int stepPin1 = 6;
 const int dirPin2 = 8;
 const int stepPin2 = 7;
 const int dirPin3 = 10;

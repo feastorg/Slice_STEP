@@ -35,17 +35,18 @@ pins 1-2 from J6. No position ties the custom supply to the bus.
 | D3 | INT | bus INT |
 | D4 | SYNC | bus SYNC |
 | D5 | LED | WS2812B status LED |
-| D6 / D7 | DR_1 / ST_2 | driver 1 DIR, driver 2 STEP |
+| D6 / D7 | ST_1 / ST_2 | driver 1 STEP, driver 2 STEP |
 | D8 / D9 | DR_2 / ST_3 | driver 2 DIR, driver 3 STEP |
 | D10 / D11 | DR_3 / ST_4 | driver 3 DIR, driver 4 STEP |
 | D12 | DR_4 | driver 4 DIR |
-| D13 | ST_1 | driver 1 STEP |
+| D13 | DR_1 | driver 1 DIR |
 | A0-A3 | AG_1-AG_4 | analog inputs 1-4 (J2) |
 | A4 / A5 | I2C_DAT / I2C_CLK | bus I2C |
 
-Driver 1's STEP moved from D5 to D13 in the core v1 update, so that D5
-drives the status LED as on every core v1 Slice. Each STEP line has a
-100k pull-down, so a driver sees no steps while the Nano is in reset.
+D5 drives the status LED, as on every core v1 Slice. Each STEP line has a
+100k pull-down, and none is on D13, which the Nano's boot loader flashes at
+every reset. So no driver sees a step between a reset and the sketch's
+`setup()`; only driver 1's DIR toggles.
 
 ## E-stop
 
@@ -53,10 +54,17 @@ E_STOP (J1 pin 6) goes through 1k to a 74LVC1G17 buffer, with 100k to
 GND, so a low or unwired line reads as stop. The buffer's output reaches
 D2 through 1k, and switches a 2N7002 that pulls the four drivers' shared
 ~ENABLE low. A 2.2k pull-up (R6) holds ~ENABLE high, outputs off,
-whenever the line is low, the buffer is unpowered (100k holds the 2N7002
-off) or the Nano has not started. The BENCH jumper (JP13, silked OPEN IN
+whenever the line is low or the buffer is unpowered (100k holds the 2N7002
+off). The Nano has no part in it: while the line is high the drivers are
+enabled and hold the motors, also during a reset. The BENCH jumper (JP13, silked OPEN IN
 LOAF) pulls the line up through 10k for bench use only; leave it open in
 a Loaf.
+
+## USB and an unpowered Loaf
+
+With the Loaf unpowered, do not plug USB into the Nano. Its 5 V reaches the +5V rail and, through
+the upper switch in U1 (AP63205), the bus +12V at about 4 V. The USB port then feeds every Slice on
+the Loaf. Power the Loaf first, or take this Slice off it.
 
 ## Microstep mode
 
@@ -93,6 +101,9 @@ The Nano does not drive these pins.
     for 20 C.
   - All of it passes through the J5 jumper, so it is also capped by the
     shunt fitted there.
+- **J6 has no fuse, surge clamp or reverse-polarity protection.** It feeds the
+  drivers and C10-C14 directly. Fuse the supply lead outside the board, 4 A at
+  most, and check the polarity: a reversed supply destroys them.
 - Logic: an AP63205 buck makes +5V from the bus +12V for the Nano, the
   drivers' logic and the LED.
 
