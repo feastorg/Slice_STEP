@@ -150,11 +150,12 @@ Loaf off and unplug the Nano's USB, which also feeds that supply.
 - **J6 has no fuse, surge clamp or reverse-polarity protection.** It feeds the
   drivers and C10-C14 directly. Fuse the supply's + lead at the supply, 3 A at
   most, and check the polarity: a reversed supply destroys them.
-- **If the custom supply shares its negative with the Loaf's supply or a laptop,
-  swapped wires at J6 short it through the bus ground,** with J5 in either
-  position. Only the fuse at the supply's + opens it. Connect J6 pin 2 (-)
-  first and remove it last, with the supply off: with it loose, the motor
-  current returns through the bus ground.
+- **Use a custom supply whose negative is not joined to the Loaf's,** also not by a
+  laptop on USB. Joined, the bus ground carries motor current even with correct wiring:
+  by calculation 1.8 of 3 A with 1 m of AWG18 as minus lead, 1.1 A with 5 mΩ. Readings on
+  other Slices may then shift. If you must join them, keep that lead short and thick, and
+  connect J6 pin 2 (-) first and remove it last: with it loose, the bus ground carries all
+  of it. Swapped wires short the supply through it, in either position of J5.
 - Logic: an AP63205 buck makes +5V from the bus +12V for the Nano, the
   drivers' logic and the LED.
 
