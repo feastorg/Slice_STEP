@@ -89,6 +89,8 @@ const unsigned long RX_IDLE_MS = 100;
 char line[50];           // the serial line in hand
 byte lineLen = 0;        // stops at sizeof line, which marks a line too long
 bool rxOverrun = false;  // dropping input until the line is idle
+byte rxOld = 0;          // unread bytes from before the last e-stop release
+bool rxStale = false;    // the line in hand has a byte from before it
 
 // What reset the Nano, from the flags in MCUSR. optiboot clears them before the
 // sketch starts, so behind it this is usually "unknown".
@@ -138,6 +140,7 @@ void loop() {
 
   wdt_reset();
   onEstop(estop.poll(millis()));
+  pollStale();
   pollOverrun();
   if (!rxOverrun) {
     pollSerial();
@@ -396,6 +399,18 @@ void onEstop(bsc::EStop::Event e) {
   }
 }
 
+// A line begun before an e-stop, or while it lasted, must not run after it:
+// only a new command may move a motor.
+void pollStale() {
+  static uint8_t stops = 0;
+  if (estop.asserted() || estop.count() == stops) {
+    return;
+  }
+  stops = estop.count();
+  rxOld = Serial.available();
+  rxStale = lineLen > 0;
+}
+
 // A full receive buffer may have lost bytes, and what is left can join up into
 // a command that was never sent, such as a longer move. So nothing from before
 // the line has been idle for RX_IDLE_MS is used. The lost bytes may have been
@@ -410,6 +425,8 @@ void pollOverrun() {
     }
     rxOverrun = true;
     lineLen = 0;
+    rxOld = 0;
+    rxStale = false;
     stopMotors();
     Serial.println(F("ERR: OVERRUN, motors stopped"));
     lastRx = millis();
@@ -427,8 +444,15 @@ void pollOverrun() {
 void pollSerial() {
   while (Serial.available()) {
     char inChar = (char)Serial.read();
+    if (rxOld) {
+      rxOld--;
+      rxStale = true;
+    }
     if (inChar == '\r') {
       continue;
+    }
+    if (inChar == '\0') {
+      lineLen = sizeof line; //it would end the line early
     }
     if (inChar != '\n') {
       if (lineLen < sizeof line) {
@@ -440,8 +464,13 @@ void pollSerial() {
     if (fits) {
       line[lineLen] = '\0';
     }
+    bool stale = rxStale && lineLen;
     lineLen = 0;
-    if (!fits) {
+    rxStale = false;
+    if (stale) {
+      Serial.println(F("ERR: STALE, send it again"));
+    }
+    else if (!fits) {
       Serial.println(F("ERR: line too long"));
     }
     else if (line[0]) {

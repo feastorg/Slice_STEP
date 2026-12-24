@@ -173,7 +173,8 @@ E-stop: the sketch reads D2 on every loop pass, also during a `3` move, with no
 internal pull-up. While D2 is LOW nothing steps, and `1`, `2` and `3` answer
 `ERR: ESTOP`. The hardware disables the drivers by itself and enables them again on
 release, but nothing moves until D2 has been HIGH for 25 ms and a new command
-comes. The motors are free during a stop, so their positions are then unknown.
+comes. A line begun before the release does not count: it answers
+`ERR: STALE, send it again`. The motors are free during a stop, so their positions are then unknown.
 
 It takes one command per line on serial, 115200 baud, as whole numbers separated
 by commas. Bits 3 to 0 of the mask are motors 1 to 4, so 15 is all four.

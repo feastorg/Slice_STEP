@@ -12,6 +12,7 @@ void DCMode(byte);
 void ServoMode(byte, int, int, int, int);
 void StepMode(byte, int, int, int, int);
 void pollOverrun();
+void pollStale();
 void pollSerial();
 void handleLine();
 void stopMotors();
@@ -147,6 +148,7 @@ int main()
                             "2,15,,2,3,4", "2,15,1,2,3,40000", "2,15,1.5,2,3,4", ",", "1,15,"})
         CHECK(send(bad).substr(0, 4) == "ERR:");
     CHECK(send(std::string(60, '1')).substr(0, 22) == "ERR: line too long\r\n");
+    CHECK(send(std::string("9\0", 2)) == "ERR: line too long\r\n"); // a zero byte does not end a line
     CHECK(mode == 2 && pos1 == 1000 && pos4 == 50 && moving());
     // Another number is no mode, which stops the motors.
     CHECK(send("257").substr(0, 5) == "257, ");
@@ -227,5 +229,37 @@ int main()
     const unsigned long pressed = hostMs;
     StepMode(15, 1000, 1000, 1000, 1000);
     CHECK(hostMs - pressed < 100 && printed("ERR: ESTOP, motors stopped\r\n"));
+    hostLevel[2] = HIGH;
+    run(100);
+
+    // A line that was begun before a stop, or during one, does not run after it.
+    // One begun after the release does.
+    struct { const char *before, *during, *after; } split[] = {{"1,", "", "15\n"}, {"", "1,", "15\n"}, {"1,15", "", "\n"}};
+    for (const auto &l : split)
+    {
+        send("1,15");
+        CHECK(moving());
+        Serial.in = l.before;
+        run(1);
+        hostLevel[2] = LOW;
+        run(50);
+        Serial.in = l.during;
+        run(1);
+        hostLevel[2] = HIGH;
+        run(100);
+        Serial.out.clear();
+        Serial.in = l.after;
+        CHECK(!moving() && printed("ERR: STALE, send it again\r\n"));
+        CHECK(send("1,15").substr(0, 5) == "1, 15" && moving());
+    }
+    // Bytes that still waited in the receive buffer when the stop ended.
+    hostLevel[2] = LOW;
+    run(1);
+    hostLevel[2] = HIGH;
+    run(25);
+    Serial.in = "1,15\n1,1"; // unread when the pass begins that sees the release
+    run(1);
+    Serial.in += "5\n";
+    CHECK(!moving());
     return checkReport("test_serial");
 }
