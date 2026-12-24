@@ -149,6 +149,10 @@ void loop() {
 
   //getFeedback();
 
+  static byte lastMode = 255;
+  const bool newMode = mode != lastMode;
+  lastMode = mode;
+
   // check to make sure no mode overlap-- stop if yes
   switch(mode){
     case 1:
@@ -165,7 +169,9 @@ void loop() {
       break;
     default:
       //do nothing
-      Serial.println("Please select only one mode");
+      if (newMode) {
+        Serial.println("Please select only one mode");
+      }
       break;
   }
 

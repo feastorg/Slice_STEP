@@ -34,7 +34,13 @@ inline void (*hostOnAnalogRead)(uint8_t pin) = nullptr;
 
 inline unsigned long millis() { const unsigned long t = hostMs; hostMs += hostMsStep; return t; }
 inline unsigned long micros() { return hostMs * 1000; }
-inline void delay(unsigned long ms) { hostMs += ms; }
+inline void (*hostOnDelay)() = nullptr;
+inline void delay(unsigned long ms)
+{
+    hostMs += ms;
+    if (hostOnDelay)
+        hostOnDelay();
+}
 inline void delayMicroseconds(unsigned) {}
 inline void noInterrupts() {}
 inline void interrupts() {}
