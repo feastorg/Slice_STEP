@@ -82,9 +82,15 @@ the motors take holding current as soon as the line is high, before any command.
 ## USB and an unpowered Loaf
 
 The 5 V buck starts at about 7.6 V on the bus (8.1 V at most) and stops at about 6.7 V (7.4 V at
-most), so it stays off while only USB feeds the Slice. USB still puts about 4 V on the bus of an
-unpowered Loaf: do not plug USB into a Slice there. Unplug it before you switch the Loaf off: other
-Slices may lack this protection.
+most), so it stays off while only USB feeds the Slice. D7, a B340A in front of the buck, keeps USB
+power off the bus: without it, about 4 V would stand there (calculated). Still do not plug USB into a Slice
+in an unpowered Loaf, and unplug it before you switch the Loaf off: other Slices may lack this protection.
+
+**If the 12 V fails while USB is in, the sketch runs on.** With J5 on 12V the motors lose their
+supply, but the sketch goes on counting steps, so the positions are wrong afterwards. When the 12 V
+returns while the e-stop line is high, the motors take holding current, and one that was running turns
+again without a command. Press the stop or send `OFF` before you switch the 12 V on again. With J5 on
+CUSTOM the motors go on from J6 for as long as the e-stop line is high.
 
 Do the [first power-up](docs/testing.md) on a bench supply, before the board goes into a Loaf.
 
@@ -160,7 +166,7 @@ Loaf off and unplug the Nano's USB, which also feeds that supply.
   Connect J6 pin 2 (-) first and remove it last, with the supply off: with it loose, the bus
   ground carries all of it. Swapped wires short the supply through it, in either position of
   J5: only the fuse at the supply's + opens that.
-- Logic: an AP63205 buck makes +5V from the bus +12V for the Nano, the
+- Logic: an AP63205 buck makes +5V from the bus +12V, through D7, for the Nano, the
   drivers' logic and the LED.
 
 ### VMOT capacitors C11-C14
