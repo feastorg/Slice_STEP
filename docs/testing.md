@@ -153,11 +153,12 @@ End each line with LF. The sketch repeats a command's numbers back.
 ## At its limits
 
 18. **The limit for 1 A.** Back on the bench as in step 15, no heatsinks. Before the motor is connected, set
-    all four trimmers to 0.54 V, J5 without a shunt, as in step 10. In full step, as here, each coil gets
-    about 0.7 A of it. Then shunt to 12V, A's limit 3 A, the motor on Motor 1. `0,1,400,200,100`, `1,8`, 30
-    minutes, then `OFF` and 30 minutes holding. Stay beside it. Read the A4988 chip and the motor after 5,
-    15 and 30 minutes. **Open the stop lead at 100 °C on the chip,** my own limit: it switches itself off at
-    about 165 °C inside. Then fit a heatsink, or set less current.
+    all four trimmers to 0.54 V (0.40 V on the older carriers with green resistors), J5 without a shunt, as
+    in step 10. In full step, as here, each coil gets about 0.7 A of it. Then shunt to 12V, A's limit 3 A,
+    the motor on Motor 1. `0,1,400,200,100`, `1,8`, 30 minutes, then `OFF` and 30 minutes holding. Stay
+    beside it. Read the A4988 chip and the motor after 5, 15 and 30 minutes. **Open the stop lead at 100 °C
+    on the chip,** my own limit: it switches itself off at about 165 °C inside. Then fit a heatsink, or set
+    less current.
     - Repeat for the other three, ten minutes each. With more motors: all at once, and stop if A shows more
       than 3 A, which is the limit of the shunt on J5. Then switch off and let it cool.
 19. **24 V on J6.** Switch off. Shunt to CUSTOM. Set B to 24.0 V on the meter, limit 1.5 A, output off, with
@@ -182,7 +183,7 @@ SYNC and I2C.
 | 5: enable, stop open / closed | about 5 V / under 0.2 V | | |
 | 7: inputs 1 to 4 at 3.0 V | 2.9 to 3.0 V | | |
 | 9: peak on +5V | under 5.5 V | | |
-| 10, 18: VREF, drivers 1 to 4 | 0.27 V, then 0.54 V | | |
+| 10, 18: VREF, drivers 1 to 4 | 0.27 V, then 0.54 V (older carriers 0.20, then 0.40 V) | | |
 | 11: 1A to 1B and 2A to 2B, closed / open | ±11.5 to 12 V / 0 V | | |
 | 18: hottest A4988, A's current | below 100 °C, 3 A | | |
 | 19: A4988 at 24 V | below 100 °C | | |
