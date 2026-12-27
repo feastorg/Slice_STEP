@@ -86,9 +86,7 @@ most), so it stays off while only USB feeds the Slice. USB still puts about 4 V 
 unpowered Loaf: do not plug USB into a Slice there. Unplug it before you switch the Loaf off: other
 Slices may lack this protection.
 
-**First power-up:** With this Slice alone on the Loaf and nothing on its outputs: USB in, then
-switch the 12 V on, with an oscilloscope on +5V. The peak stays under 5.5 V. This
-once: normally switch the Loaf on first.
+Do the [first power-up](docs/testing.md) on a bench supply, before the board goes into a Loaf.
 
 ## Microstep mode
 
@@ -220,7 +218,7 @@ blocks at 10.3 mm (TE drawing 282834 rev D: 10.0 ±0.3); none of these has a 3D 
   `BREAD Slice / Stepper Motor / Driver Carrier / SLC_STEP / G3 r1 12-2026`.
 - Assembly: snap the JLC panel's rails off and sand the edge before soldering the
   hand parts; a break-off tab sits partly in front of D1.
-- Tested: no bench records yet.
+- Tested: no bench records yet. Do the [first power-up](docs/testing.md) before you connect a motor.
 - Known issues: the core v1 follow-up issue (open items from this
   round: the J5 +12V run width, firmware status LED).
 
