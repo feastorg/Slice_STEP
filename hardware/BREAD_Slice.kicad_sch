@@ -10,6 +10,172 @@
 		(rev "G3 r1")
 	)
 	(lib_symbols
+		(symbol "Diode:B340"
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 1.016)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "D"
+				(at 0 2.54 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "B340"
+				(at 0 -2.54 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" "Diode_SMD:D_SMC"
+				(at 0 -4.445 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" "http://www.jameco.com/Jameco/Products/ProdDS/1538777.pdf"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "40V 3A Schottky Barrier Rectifier Diode, SMC"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "diode Schottky"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "D*SMC*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "B340_0_1"
+				(polyline
+					(pts
+						(xy -1.905 0.635) (xy -1.905 1.27) (xy -1.27 1.27) (xy -1.27 -1.27) (xy -0.635 -1.27) (xy -0.635 -0.635)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 1.27 1.27) (xy 1.27 -1.27) (xy -1.27 0) (xy 1.27 1.27)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 1.27 0) (xy -1.27 0)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "B340_1_1"
+				(pin passive line
+					(at -3.81 0 0)
+					(length 2.54)
+					(name "K"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 3.81 0 180)
+					(length 2.54)
+					(name "A"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
 		(symbol "Jumper:SolderJumper_2_Open"
 			(pin_numbers
 				(hide yes)
@@ -17795,7 +17961,7 @@
 	)
 	(wire
 		(pts
-			(xy 307.34 45.72) (xy 307.34 48.26)
+			(xy 300.99 48.26) (xy 307.34 48.26)
 		)
 		(stroke
 			(width 0)
@@ -17902,84 +18068,6 @@
 			(project "BREAD_Slice"
 				(path "/bfc0aadc-38cf-466e-a642-68fdc3138c78"
 					(reference "C2")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "power:+12V")
-		(at 307.34 45.72 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(fields_autoplaced yes)
-		(uuid "8c25eed5-a06f-4b75-9992-c41520e37d3e")
-		(property "Reference" "#PWR0401"
-			(at 307.34 49.53 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "+12V"
-			(at 307.34 40.64 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 307.34 45.72 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 307.34 45.72 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" ""
-			(at 307.34 45.72 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "18ad812a-9878-4ac0-94ad-4ff07282a5fe")
-		)
-		(instances
-			(project "BREAD_Slice"
-				(path "/bfc0aadc-38cf-466e-a642-68fdc3138c78"
-					(reference "#PWR0401")
 					(unit 1)
 				)
 			)
@@ -18744,7 +18832,7 @@
 	)
 	(symbol
 		(lib_id "power:+12V")
-		(at 308.61 17.78 0)
+		(at 295.91 17.78 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -18754,7 +18842,7 @@
 		(dnp no)
 		(uuid "e32c7fe9-f1e4-4b3f-a230-4b8ecd67777a")
 		(property "Reference" "#PWR0405"
-			(at 308.61 21.59 0)
+			(at 295.91 21.59 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18765,7 +18853,7 @@
 			)
 		)
 		(property "Value" "+12V"
-			(at 308.991 13.3858 0)
+			(at 296.291 13.3858 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -18775,7 +18863,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 308.61 17.78 0)
+			(at 295.91 17.78 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18786,7 +18874,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 308.61 17.78 0)
+			(at 295.91 17.78 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18797,7 +18885,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 308.61 17.78 0)
+			(at 295.91 17.78 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -22825,6 +22913,147 @@
 		)
 		(uuid "932fe078-47af-4550-9563-5a8a44298ab6")
 	)
+	(symbol
+		(lib_id "Diode:B340")
+		(at 302.26 17.78 180)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "92e4b7f6-d8e9-4b32-9464-ef290cd6f77b")
+		(property "Reference" "D7"
+			(at 302.26 13.18 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Value" "B340A"
+			(at 302.26 15.18 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Footprint" "Diode_SMD:D_SMA"
+			(at 302.26 17.78 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" "https://www.diodes.com/part/view/B340A"
+			(at 302.26 17.78 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Keeps USB power off the +12V bus"
+			(at 302.26 17.78 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "B340A-13-F"
+			(at 302.26 17.78 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C85098"
+			(at 302.26 17.78 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "17c47f24-36cc-4c91-a765-c701ee0dd39a")
+		)
+		(pin "2"
+			(uuid "9db79ff0-938e-4e4f-934b-e98abdd19635")
+		)
+		(instances
+			(project "BREAD_Slice"
+				(path "/bfc0aadc-38cf-466e-a642-68fdc3138c78"
+					(reference "D7")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 295.91 17.78) (xy 298.45 17.78)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "996b7155-f652-4aaf-a921-18020c3425b5")
+	)
+	(wire
+		(pts
+			(xy 306.07 17.78) (xy 308.61 17.78)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "c8970994-e010-422e-b208-a43024acbaf8")
+	)
+	(label "+12V_BUCK"
+		(at 308.61 17.78 0)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+			(justify left bottom)
+		)
+		(uuid "e835d211-dda7-4300-9311-e27d99444459")
+	)
+	(label "+12V_BUCK"
+		(at 300.99 48.26 0)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+			(justify left bottom)
+		)
+		(uuid "5aa90c31-99ad-4068-85f1-449df25da93f")
+	)
 	(sheet_instances
 		(path "/"
 			(page "1")
@@ -23243,7 +23472,7 @@
 		)
 		(uuid "f55d0e19-509c-41bd-ac9a-106179f1ab06")
 	)
-	(text "EN: on at 7.6 V, off at 6.7 V. Keeps the buck off when\nonly USB feeds +5V: do not join EN to VIN."
+	(text "EN: on at 7.6 V, off at 6.7 V. Keeps the buck off when\nonly USB feeds +5V: do not join EN to VIN.\nD7 keeps USB power off the +12V bus.\nEN stays on the bus side of it."
 		(exclude_from_sim no)
 		(at 384.81 69.85 0)
 		(effects

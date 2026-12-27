@@ -18,9 +18,12 @@ repeat it before you go on.
   stepper motor for 1 A per phase or more, four wires. Step 17 needs a Loaf with its e-stop chain, which
   takes its own 5 V: a Pi, or a third output at 5.0 V, limit 20 mA.
 - **What can hurt:** when the stop is **released**, the motors take holding current at once, before any
-  command. They must not turn until one comes. Clamp the motor, put nothing on its shaft, and keep fingers,
-  hair and sleeves away. Nothing protects J1 or J6 against reversed polarity. Take rings off, and wear
-  safety glasses. The 47 Ω, the A4988 chips and the motor get hot enough to burn.
+  command. They must not turn until one comes. **The exception: if the 12 V goes and comes back with USB in,
+  a motor that was running turns again without a command,** as the sketch ran on. Send `OFF` or open the
+  stop lead before you switch A on again. Clamp the motor, put nothing on its shaft, and keep fingers, hair
+  and sleeves away. Reversed polarity at J1 or J6 can destroy the carriers and burst C11 to C14: D7 protects
+  only the 5 V supply. Take rings off, and wear safety glasses. The 47 Ω, the A4988 chips and the motor get
+  hot enough to burn.
 - **Never plug or unplug a carrier, a motor or J6 with the power on.** Each can destroy a carrier.
 - **"Switch on"** means: the stop lead open, B, then A, then USB. **"Switch off"** means: `OFF`, open the
   stop lead, B off, USB out, A off, and wait until J5's middle pin reads under 1 V. With the shunt at
@@ -46,7 +49,8 @@ repeat it before you go on.
 
    | Red lead | Black lead | Good | If not |
    | --- | --- | --- | --- |
-   | J1 pin 2 (12V) | J1 pin 1 (GND) | climbs above 10 kΩ | near 0: a short near U1, C1 or C8 |
+   | J1 pin 2 (12V) | J1 pin 1 (GND) | climbs above 10 kΩ | near 0: a short near J1 or C8 |
+   | the banded end of D7 (back) | GND | climbs above 10 kΩ | near 0: a short near U1 or C1 |
    | +5V | GND | climbs above 1 kΩ | near 0: a short near U1, C9 or D1 |
    | U1 pin 1 (back, at `*`), on the pin itself | +5V | under 1 Ω | open: solder it. Without it +5V follows the 12 V and destroys the Nano and the carriers |
    | J5 OUT (the middle pin) | GND | climbs above 10 kΩ | near 0: a short at C11 to C14 or at a socket |
@@ -62,7 +66,7 @@ repeat it before you go on.
    +5V stays near 0 V. Raise it slowly to 12 V: +5V comes at 7.2 to 8.1 V and reads 4.9 to 5.1 V, and under
    0.02 A flows. Lower it: +5V goes at 6.0 to 7.4 V.
    - +5V above 5.2 V: A off at once, then check U1's pin 1. A at its limit: back to step 2.
-   - +5V missing, or at other voltages: check R19, R20, U1 and L1.
+   - +5V missing, or at other voltages: check D7 (its band points to C1), R19, R20, U1 and L1.
 4. **The sockets, before any carrier.** Switch off. Shunt on J5 from OUT to 12V, the pair away from
    "CUSTOM". A at 12 V, switch on. In each of the four sockets, against its GND hole at the corner marked
    "GND": the "VM" corner reads 12 V, the hole beside that GND hole in the same row (VDD) 4.9 to 5.1 V, and
@@ -86,8 +90,14 @@ repeat it before you go on.
 
 8. Load the sketch with the Nano on the desk: `pio run -t upload` in `firmware/`. The monitor at 115200
    shows `STEP ready.` J5 without a shunt, no carriers, no stop lead. Fit the Nano, its USB socket over the
-   word "USB". A's limit 0.5 A, A off, USB in: +5V reads 4.3 to 4.9 V, and A's plus lead about 4 V or less
-   (both calculated). If +5V is outside 4 to 5.3 V: USB out, back to step 2.
+   word "USB". A off, **both of its wires off at the supply, still in J1**, USB in: +5V reads 4.3 to 4.9 V
+   (calculated). If it is outside 4 to 5.3 V: USB out, back to step 2.
+   - **USB stays off the bus.** USB out. Clip the stop lead, closed, between the free ends of A's two wires:
+     it carries D7's own leakage. USB in, at room temperature: plus to minus reads under 0.5 V. Without the
+     lead it can read more, and that is no fault.
+   - About 4 V with the lead on: D7 is shorted or bridged. Replace it before the board goes into a Loaf. In
+     between: D7 is warm, or leaks too much. Let it cool, and measure again.
+   - USB out, the stop lead off, A's wires back on the supply, polarity checked. A's limit 0.5 A, USB in.
 9. Oscilloscope on +5V, single shot, trigger at 5.3 V. Switch A on with USB in: the peak stays under 5.5 V,
    and +5V then reads 4.9 to 5.1 V. This once: normally the 12 V comes first. Switch A off, wait 10 s, and
    repeat with the trigger halfway between the two readings of +5V: it must fire, or the first result proves
@@ -108,6 +118,9 @@ End each line with LF. The sketch repeats a command's numbers back.
       or it does not follow the trimmer: switch off, and look at the carrier's direction.
     - Switch off, shunt to 12V, A's limit 0.2 A, switch on: A shows at most 0.03 A more than without the
       carrier. A at its limit: switch off at once.
+    - Once, with this carrier in and the shunt at 12V: switch off, and repeat step 8's test with the stop
+      lead between A's two wires: under 0.5 V again. More: the carrier passes the 5 V on to its motor
+      supply. Then put everything back.
 11. **Resistors instead of a motor.** Switch off. One 47 Ω from J3's Motor 1 "1A" to "1B", the other from
     "2A" to "2B". A's limit 0.8 A. Clip the stop lead, open, from the Nano's 5V pin to J1 pin 6: RESET and
     A7 beside 5V do no harm, GND is two pins away. Meter on 1A and 1B.
@@ -141,6 +154,8 @@ End each line with LF. The sketch repeats a command's numbers back.
     axis would drop here. Close it: it holds, and does not turn until a new `1,8`. Run it, and take USB out:
     it goes on, as A feeds the Nano. A off: it stops. A on: it holds, and does not turn. If it turns by
     itself in any of these: A off, and do not use this sketch.
+    - The exception: USB in, `1,8`, A off: it stops, but the sketch runs on. A on: **it turns again without
+      a command.** `OFF`. Once more, with `OFF` sent while A is off: A on, and it only holds.
 17. **On a Loaf** with its
     [e-stop](https://github.com/feastorg/Loaf_x004/blob/main/docs/controller-wiring/index.md#e-stop) wired
     and no other Slice in it. Switch off, and take A's wires and the stop lead off. "OPEN IN LOAF" is open.
@@ -182,6 +197,7 @@ SYNC and I2C.
 | 4: VM / VDD in the four sockets | 12 V / 4.9 to 5.1 V | | |
 | 5: enable, stop open / closed | about 5 V / under 0.2 V | | |
 | 7: inputs 1 to 4 at 3.0 V | 2.9 to 3.0 V | | |
+| 8 / 10: A's two wires on USB alone, 1 kΩ between them, without / with a carrier | under 0.5 V | | |
 | 9: peak on +5V | under 5.5 V | | |
 | 10, 18: VREF, drivers 1 to 4 | 0.27 V, then 0.54 V (older carriers 0.20, then 0.40 V) | | |
 | 11: 1A to 1B and 2A to 2B, closed / open | ±11.5 to 12 V / 0 V | | |
